@@ -6,6 +6,7 @@ export function createUnit({ id, team, tileX, tileY, speed = 2.6 }) {
     y: tileY + 0.5,
     speed,
     path: [],
-    moving: false
+    moving: false,
+    order: null
   };
 }
