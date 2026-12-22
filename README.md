@@ -36,6 +36,8 @@ The V2 movement prototype now includes:
 - A* routing around impassable rocks and HQ tiles
 - Six friendly test units and one enemy marker
 - Tap-to-select individual units and drag-box multi-selection
+- Swipe from a friendly unit to ground for a move order
+- Swipe from a friendly unit to an enemy to designate an attack target (combat execution not implemented yet)
 - Group move orders with distinct nearby destination slots
 - Local spacing correction, including deterministic handling of exact overlaps
 - Automated group-routing tests at 30, 50 and 80 logical units
