@@ -236,6 +236,7 @@ export default class BattleScene extends Phaser.Scene {
     }
     if (!this.selectedUnits.length) return;
     const issued = issueGroupMoveOrder(this.selectedUnits, tileX, tileY);
+    this.orderGraphics.clear();
     this.drawSelectedPaths();
     this.statusText.setText(`Move order sent to ${issued}/${this.selectedUnits.length} selected units.`);
   }
