@@ -39,8 +39,11 @@ The V2 movement prototype now includes:
 - Drag-box selection for multiple friendly units
 - Group move orders with distinct nearby destination slots
 - Basic local spacing correction to reduce unit overlap
+- Strategic, command and tactical zoom presets (1× / 2× / 3×)
+- Pinch zoom with two-finger pan
+- Zoom anchored around the gesture midpoint, with preset buttons
 - Automated tests for group destinations, path validity, movement completion and invalid replacement orders
 
 GitHub Actions has successfully run the movement tests and production build for the current prototype commit.
 
-This is **still an early movement prototype, not a complete playable RTS**. Robust traffic/path conflict handling, combat, objectives, economy, AI, camera gestures, full mobile controls and real device testing remain outstanding. No physical iPhone test has been performed.
+This is **still an early movement prototype, not a complete playable RTS**. Robust traffic/path conflict handling, combat, objectives, economy, AI, swipe attack/move orders, full mobile controls and real device testing remain outstanding. No physical iPhone test has been performed.
