@@ -66,3 +66,25 @@ test('anchored zoom preserves the world point beneath its anchor', () => {
   assert.ok(Math.abs(before.x - after.x) < 1e-10);
   assert.ok(Math.abs(before.y - after.y) < 1e-10);
 });
+
+import { applyPinchPan } from './cameraControls.js';
+test('two-finger pan moves the camera while preserving the pinch anchor', () => {
+  const camera = {
+    x: 0, y: 0, zoom: 1, scrollX: 10, scrollY: 20,
+    setZoom(value) { this.zoom = value; },
+    setScroll(x, y) { this.scrollX = x; this.scrollY = y; }
+  };
+  const previous = { x: 100, y: 100 };
+  const current = { x: 120, y: 130 };
+  const worldBefore = {
+    x: camera.scrollX + previous.x / camera.zoom,
+    y: camera.scrollY + previous.y / camera.zoom
+  };
+  applyPinchPan(camera, 2, previous, current, 0.5, 3);
+  const worldAfter = {
+    x: camera.scrollX + current.x / camera.zoom,
+    y: camera.scrollY + current.y / camera.zoom
+  };
+  assert.ok(Math.abs(worldBefore.x - worldAfter.x) < 1e-10);
+  assert.ok(Math.abs(worldBefore.y - worldAfter.y) < 1e-10);
+});
