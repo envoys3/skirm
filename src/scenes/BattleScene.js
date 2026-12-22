@@ -26,7 +26,6 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   create() {
-    this.input.addPointer(2);
     this.pathGraphics = this.add.graphics().setDepth(20);
     this.selectionGraphics = this.add.graphics().setDepth(30);
     this.drawMap();
