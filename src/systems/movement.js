@@ -88,3 +88,43 @@ export function updateUnitMovement(unit, deltaSeconds) {
 
   if (unit.path.length === 0) unit.moving = false;
 }
+
+/**
+ * Lightweight local separation keeps rendered units from occupying the same
+ * space. It is deliberately a steering correction, not a second pathfinder.
+ */
+export function resolveUnitSpacing(units, minimumDistance = 0.58) {
+  for (let i = 0; i < units.length; i += 1) {
+    for (let j = i + 1; j < units.length; j += 1) {
+      const a = units[i];
+      const b = units[j];
+      let dx = b.x - a.x;
+      let dy = b.y - a.y;
+      let distance = Math.hypot(dx, dy);
+      if (distance >= minimumDistance || distance < 0.0001) continue;
+
+      const overlap = minimumDistance - distance;
+      dx /= distance;
+      dy /= distance;
+      const aCanMove = a.moving;
+      const bCanMove = b.moving;
+      if (!aCanMove && !bCanMove) continue;
+
+      const aShare = aCanMove && bCanMove ? 0.5 : aCanMove ? 1 : 0;
+      const bShare = aCanMove && bCanMove ? 0.5 : bCanMove ? 1 : 0;
+      const nextAX = a.x - dx * overlap * aShare;
+      const nextAY = a.y - dy * overlap * aShare;
+      const nextBX = b.x + dx * overlap * bShare;
+      const nextBY = b.y + dy * overlap * bShare;
+
+      if (aShare && isWalkable(Math.floor(nextAX), Math.floor(nextAY))) {
+        a.x = nextAX;
+        a.y = nextAY;
+      }
+      if (bShare && isWalkable(Math.floor(nextBX), Math.floor(nextBY))) {
+        b.x = nextBX;
+        b.y = nextBY;
+      }
+    }
+  }
+}
