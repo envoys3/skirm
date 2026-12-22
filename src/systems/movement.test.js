@@ -88,3 +88,21 @@ test('two-finger pan moves the camera while preserving the pinch anchor', () => 
   assert.ok(Math.abs(worldBefore.x - worldAfter.x) < 1e-10);
   assert.ok(Math.abs(worldBefore.y - worldAfter.y) < 1e-10);
 });
+
+test('group movement can route 30, 50 and 80 logical units', () => {
+  const starts = [];
+  for (let y = 19; y < 24; y += 1) {
+    for (let x = 0; x < 18; x += 1) {
+      if (MAP_DATA[y][x] !== TERRAIN.ROCK && MAP_DATA[y][x] !== TERRAIN.HQ) {
+        starts.push([x, y]);
+      }
+    }
+  }
+  for (const count of [30, 50, 80]) {
+    const units = starts.slice(0, count).map(([x, y], index) =>
+      createUnit({ id: `bench-${count}-${index}`, team: 'player', tileX: x, tileY: y })
+    );
+    assert.equal(units.length, count);
+    assert.equal(issueGroupMoveOrder(units, 8, 13), count);
+  }
+});
