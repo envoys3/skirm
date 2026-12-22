@@ -116,3 +116,18 @@ test('spacing correction separates units that start at the exact same point', ()
   resolveUnitSpacing([a, b]);
   assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 0.57);
 });
+
+import { issueAttackOrder } from './orders.js';
+test('attack orders store the designated target and stop the previous move', () => {
+  const a = createUnit({ id: 'attacker-a', team: 'player', tileX: 6, tileY: 20 });
+  const b = createUnit({ id: 'attacker-b', team: 'player', tileX: 7, tileY: 20 });
+  const target = createUnit({ id: 'enemy-target', team: 'enemy', tileX: 8, tileY: 3 });
+  a.path = [{ x: 7.5, y: 19.5 }];
+  a.moving = true;
+  assert.equal(issueAttackOrder([a, b], target), 2);
+  for (const unit of [a, b]) {
+    assert.deepEqual(unit.order, { type: 'attack', targetId: 'enemy-target' });
+    assert.equal(unit.moving, false);
+    assert.deepEqual(unit.path, []);
+  }
+});
