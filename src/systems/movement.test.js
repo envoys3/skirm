@@ -41,3 +41,29 @@ test('an invalid replacement order does not erase the current route', () => {
   assert.deepEqual(unit.path, originalPath);
   assert.equal(unit.moving, true);
 });
+
+import { applyAnchoredZoom, calculateZoomLevels, clampZoom } from './cameraControls.js';
+test('camera presets are 1x, 2x and 3x relative to strategic fit', () => {
+  const [strategic, command, tactical] = calculateZoomLevels(390, 844, 576, 768);
+  assert.ok(Math.abs(command - strategic * 2) < 1e-10);
+  assert.ok(Math.abs(tactical - strategic * 3) < 1e-10);
+  assert.ok(strategic > 0 && strategic < command && command < tactical);
+});
+test('zoom is clamped to strategic and tactical limits', () => {
+  assert.equal(clampZoom(0.1, 0.5, 1.5), 0.5);
+  assert.equal(clampZoom(3, 0.5, 1.5), 1.5);
+  assert.equal(clampZoom(1, 0.5, 1.5), 1);
+});
+test('anchored zoom preserves the world point beneath its anchor', () => {
+  const camera = {
+    zoom: 1, scrollX: 0, scrollY: 0,
+    setZoom(value) { this.zoom = value; },
+    setScroll(x, y) { this.scrollX = x; this.scrollY = y; },
+    getWorldPoint(x, y) { return { x: this.scrollX + x / this.zoom, y: this.scrollY + y / this.zoom }; }
+  };
+  const before = camera.getWorldPoint(120, 240);
+  applyAnchoredZoom(camera, 2, 120, 240, 0.5, 3);
+  const after = camera.getWorldPoint(120, 240);
+  assert.ok(Math.abs(before.x - after.x) < 1e-10);
+  assert.ok(Math.abs(before.y - after.y) < 1e-10);
+});
