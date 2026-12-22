@@ -28,5 +28,7 @@ export function findTilePath(startX, startY, goalX, goalY) {
 
   if (!valid(startX, startY) || !valid(goalX, goalY)) return [];
   if (startX === goalX && startY === goalY) return [];
-  return finder.findPath(startX, startY, goalX, goalY, makeSearchGrid());
+  const fullPath = finder.findPath(startX, startY, goalX, goalY, makeSearchGrid());
+  // PathFinding.js includes the starting node; movement only needs the steps after it.
+  return fullPath.slice(1);
 }
