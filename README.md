@@ -40,6 +40,9 @@ The V2 movement prototype now includes:
 - Group move orders with distinct nearby destination slots
 - Basic local spacing correction to reduce unit overlap
 - Strategic, command and tactical zoom presets (1× / 2× / 3×)
+- Pinch zoom and two-finger camera pan
+- Zoom anchored to the gesture midpoint
+- Strategic, command and tactical zoom presets (1× / 2× / 3×)
 - Pinch zoom with two-finger pan
 - Zoom anchored around the gesture midpoint, with preset buttons
 - Automated tests for group destinations, path validity, movement completion and invalid replacement orders
