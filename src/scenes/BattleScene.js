@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { MAP_DATA, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE, TERRAIN } from '../map/mapData.js';
-import { findTilePath } from '../systems/pathfinding.js';
+import { createUnit } from '../units/unit.js';
+import { issueMoveOrder, updateUnitMovement } from '../systems/movement.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -23,13 +24,33 @@ export default class BattleScene extends Phaser.Scene {
     this.scale.on('resize', () => this.centerCamera());
     this.centerCamera();
 
-    this.add.text(16, 16, 'SKIRM V2 · FOUNDATION TEST', {
+    this.add.text(16, 16, 'SKIRM V2 · MOVEMENT TEST', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '16px',
       color: '#ffffff',
       backgroundColor: '#101820',
       padding: { x: 8, y: 6 }
     }).setScrollFactor(0).setDepth(100);
+
+    this.statusText = this.add.text(16, 46, 'Tap the blue unit, then tap a destination.', {
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: '13px',
+      color: '#ffffff',
+      backgroundColor: '#101820',
+      padding: { x: 8, y: 5 }
+    }).setScrollFactor(0).setDepth(100);
+  }
+
+  update(_time, delta) {
+    const dt = Math.min(delta / 1000, 0.05);
+    for (const unit of this.units) {
+      updateUnitMovement(unit, dt);
+      unit.sprite.setPosition(unit.x * TILE_SIZE, unit.y * TILE_SIZE);
+    }
+
+    if (this.selectedUnit && !this.selectedUnit.moving && this.selectedUnit.path.length === 0) {
+      this.pathGraphics.clear();
+    }
   }
 
   drawMap() {
@@ -52,19 +73,19 @@ export default class BattleScene extends Phaser.Scene {
 
   createDemoUnits() {
     this.units = [
-      this.makeUnit(8, 3, COLORS.enemy, 'ENEMY'),
-      this.makeUnit(9, 20, COLORS.player, 'YOU')
+      this.makeUnit({ id: 'enemy-demo', team: 'enemy', tileX: 8, tileY: 3, color: COLORS.enemy }),
+      this.makeUnit({ id: 'player-demo', team: 'player', tileX: 9, tileY: 20, color: COLORS.player })
     ];
   }
 
-  makeUnit(tileX, tileY, color, label) {
-    const unit = this.add.circle(
-      (tileX + 0.5) * TILE_SIZE,
-      (tileY + 0.5) * TILE_SIZE,
+  makeUnit({ id, team, tileX, tileY, color }) {
+    const unit = createUnit({ id, team, tileX, tileY });
+    unit.sprite = this.add.circle(
+      unit.x * TILE_SIZE,
+      unit.y * TILE_SIZE,
       TILE_SIZE * 0.28,
       color
     ).setStrokeStyle(2, 0xffffff);
-    unit.setData({ tileX, tileY, label });
     return unit;
   }
 
@@ -76,27 +97,31 @@ export default class BattleScene extends Phaser.Scene {
 
     if (!this.selectedUnit) {
       this.selectedUnit = this.units.find((unit) =>
-        Math.hypot(unit.x - world.x, unit.y - world.y) < TILE_SIZE * 0.55
+        Math.hypot(unit.sprite.x - world.x, unit.sprite.y - world.y) < TILE_SIZE * 0.55
       ) ?? null;
-      if (this.selectedUnit) this.selectedUnit.setStrokeStyle(4, 0xffe082);
+
+      if (this.selectedUnit) {
+        this.selectedUnit.sprite.setStrokeStyle(4, 0xffe082);
+        this.statusText.setText('Unit selected. Tap a walkable destination.');
+      }
       return;
     }
 
-    const startX = this.selectedUnit.getData('tileX');
-    const startY = this.selectedUnit.getData('tileY');
-    const path = findTilePath(startX, startY, tileX, tileY);
+    const moved = issueMoveOrder(this.selectedUnit, tileX, tileY);
     this.pathGraphics.clear();
-    if (path.length > 0) {
-      this.pathGraphics.lineStyle(4, COLORS.path, 1);
+
+    if (moved) {
+      this.pathGraphics.lineStyle(3, COLORS.path, 0.9);
       this.pathGraphics.beginPath();
-      this.pathGraphics.moveTo((startX + 0.5) * TILE_SIZE, (startY + 0.5) * TILE_SIZE);
-      for (const [x, y] of path) {
-        this.pathGraphics.lineTo((x + 0.5) * TILE_SIZE, (y + 0.5) * TILE_SIZE);
+      this.pathGraphics.moveTo(this.selectedUnit.x * TILE_SIZE, this.selectedUnit.y * TILE_SIZE);
+      for (const point of this.selectedUnit.path) {
+        this.pathGraphics.lineTo(point.x * TILE_SIZE, point.y * TILE_SIZE);
       }
       this.pathGraphics.strokePath();
+      this.statusText.setText('Move order issued.');
+    } else {
+      this.statusText.setText('No valid route to that tile.');
     }
-    this.selectedUnit.setStrokeStyle(2, 0xffffff);
-    this.selectedUnit = null;
   }
 
   centerCamera() {
@@ -104,7 +129,6 @@ export default class BattleScene extends Phaser.Scene {
     const mapWidth = MAP_WIDTH * TILE_SIZE;
     const mapHeight = MAP_HEIGHT * TILE_SIZE;
     camera.setBounds(0, 0, mapWidth, mapHeight);
-    // Fit the full battlefield initially on both narrow phones and wide desktops.
     const fitZoom = Math.min(camera.width / mapWidth, camera.height / mapHeight);
     camera.setZoom(fitZoom);
     camera.centerOn(mapWidth / 2, mapHeight / 2);
