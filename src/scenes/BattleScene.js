@@ -101,7 +101,12 @@ export default class BattleScene extends Phaser.Scene {
 
   centerCamera() {
     const camera = this.cameras.main;
-    camera.setBounds(0, 0, MAP_WIDTH * TILE_SIZE, MAP_HEIGHT * TILE_SIZE);
-    camera.centerOn((MAP_WIDTH * TILE_SIZE) / 2, (MAP_HEIGHT * TILE_SIZE) / 2);
+    const mapWidth = MAP_WIDTH * TILE_SIZE;
+    const mapHeight = MAP_HEIGHT * TILE_SIZE;
+    camera.setBounds(0, 0, mapWidth, mapHeight);
+    // Fit the full battlefield initially on both narrow phones and wide desktops.
+    const fitZoom = Math.min(camera.width / mapWidth, camera.height / mapHeight);
+    camera.setZoom(fitZoom);
+    camera.centerOn(mapWidth / 2, mapHeight / 2);
   }
 }
