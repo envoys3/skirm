@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { MAP_DATA, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE, TERRAIN } from '../map/mapData.js';
 import { createUnit } from '../units/unit.js';
 import { issueGroupMoveOrder, resolveUnitSpacing, updateUnitMovement } from '../systems/movement.js';
+import { applyAnchoredZoom, applyPinchPan, calculateZoomLevels } from '../systems/cameraControls.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -16,29 +17,27 @@ export default class BattleScene extends Phaser.Scene {
     this.selectedUnits = [];
     this.units = [];
     this.dragStart = null;
+    this.activePointers = new Map();
+    this.gestureActive = false;
+    this.gestureSnapshot = null;
+    this.zoomLevel = 0;
+    this.zoomLevels = [0.5, 1, 1.5];
+    this.zoomControls = [];
   }
 
   create() {
+    this.input.addPointer(2);
     this.pathGraphics = this.add.graphics().setDepth(20);
     this.selectionGraphics = this.add.graphics().setDepth(30);
     this.drawMap();
     this.createDemoUnits();
     this.input.on('pointerdown', (pointer) => this.handlePointerDown(pointer));
     this.input.on('pointerup', (pointer) => this.handlePointerUp(pointer));
-    this.scale.on('resize', () => this.centerCamera());
-    this.centerCamera();
-
-    this.add.text(16, 16, 'SKIRM V2 · SQUAD MOVEMENT', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '16px',
-      color: '#ffffff', backgroundColor: '#101820',
-      padding: { x: 8, y: 6 }
-    }).setScrollFactor(0).setDepth(100);
-
-    this.statusText = this.add.text(16, 46, 'Tap a blue unit or drag a box around your squad.', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '13px',
-      color: '#ffffff', backgroundColor: '#101820',
-      padding: { x: 8, y: 5 }
-    }).setScrollFactor(0).setDepth(100);
+    this.input.on('pointerupoutside', (pointer) => this.handlePointerUp(pointer));
+    this.input.on('pointermove', (pointer) => this.handlePointerMove(pointer));
+    this.scale.on('resize', () => this.centerCamera(false));
+    this.centerCamera(true);
+    this.createHud();
   }
 
   update(_time, delta) {
@@ -88,40 +87,132 @@ export default class BattleScene extends Phaser.Scene {
     return unit;
   }
 
+  createHud() {
+    this.add.text(16, 16, 'SKIRM V2 · CAMERA TEST', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '15px',
+      color: '#ffffff', backgroundColor: '#101820',
+      padding: { x: 8, y: 6 }
+    }).setScrollFactor(0).setDepth(100);
+    this.statusText = this.add.text(16, 46, 'Tap / drag-select. Two fingers pan and pinch to zoom.', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '12px',
+      color: '#ffffff', backgroundColor: '#101820',
+      padding: { x: 8, y: 5 }
+    }).setScrollFactor(0).setDepth(100);
+    this.zoomControls = [0, 1, 2].map((level) => {
+      const control = this.add.text(0, 16, ['1×', '2×', '3×'][level], {
+        fontFamily: 'system-ui, sans-serif', fontSize: '15px',
+        color: '#ffffff', backgroundColor: '#263746',
+        padding: { x: 10, y: 7 }
+      }).setOrigin(1, 0).setScrollFactor(0).setDepth(110).setInteractive();
+      control.on('pointerdown', (pointer) => {
+        pointer.event?.stopPropagation?.();
+        this.setZoomLevel(level);
+      });
+      return control;
+    });
+    this.layoutZoomControls();
+    this.updateZoomControlStyles();
+  }
+
+  layoutZoomControls() {
+    this.zoomControls.forEach((control, index) => {
+      control.setPosition(this.cameras.main.width - 16 - index * 54, 16);
+    });
+  }
+
+  updateZoomControlStyles() {
+    this.zoomControls.forEach((control, index) => control.setStyle({
+      backgroundColor: index === this.zoomLevel ? '#8a6b24' : '#263746',
+      color: '#ffffff'
+    }));
+  }
+
+  isOverHud(x, y) {
+    return this.zoomControls.some((control) => control.getBounds().contains(x, y));
+  }
+
+  getGestureSnapshot() {
+    const points = [...this.activePointers.values()];
+    if (points.length < 2) return null;
+    const [a, b] = points;
+    return {
+      midpoint: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+      distance: Math.hypot(b.x - a.x, b.y - a.y)
+    };
+  }
+
+  handlePointerMove(pointer) {
+    if (!this.activePointers.has(pointer.id)) return;
+    this.activePointers.set(pointer.id, { x: pointer.x, y: pointer.y });
+    if (this.activePointers.size < 2 || !this.gestureActive) return;
+    const current = this.getGestureSnapshot();
+    if (!this.gestureSnapshot || !current) return;
+    applyPinchPan(
+      this.cameras.main,
+      this.cameras.main.zoom * current.distance / Math.max(this.gestureSnapshot.distance, 1),
+      this.gestureSnapshot.midpoint,
+      current.midpoint,
+      this.zoomLevels[0],
+      this.zoomLevels[2]
+    );
+    this.gestureSnapshot = current;
+  }
+
+  setZoomLevel(level) {
+    this.zoomLevel = Math.max(0, Math.min(2, level));
+    const camera = this.cameras.main;
+    applyAnchoredZoom(
+      camera, this.zoomLevels[this.zoomLevel], camera.width / 2, camera.height / 2,
+      this.zoomLevels[0], this.zoomLevels[2]
+    );
+    this.updateZoomControlStyles();
+  }
+
   handlePointerDown(pointer) {
+    this.activePointers.set(pointer.id, { x: pointer.x, y: pointer.y });
+    if (this.activePointers.size >= 2) {
+      this.gestureActive = true;
+      this.dragStart = null;
+      this.gestureSnapshot = this.getGestureSnapshot();
+      return;
+    }
+    if (this.gestureActive || this.isOverHud(pointer.x, pointer.y)) return;
     const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     this.dragStart = { screenX: pointer.x, screenY: pointer.y, worldX: world.x, worldY: world.y };
   }
 
   handlePointerUp(pointer) {
+    this.activePointers.delete(pointer.id);
+    if (this.gestureActive) {
+      if (this.activePointers.size < 2) {
+        this.gestureSnapshot = null;
+        if (this.activePointers.size === 0) this.gestureActive = false;
+      }
+      return;
+    }
     if (!this.dragStart) return;
     const start = this.dragStart;
     this.dragStart = null;
     const dx = pointer.x - start.screenX;
     const dy = pointer.y - start.screenY;
-
     if (Math.hypot(dx, dy) > 10) {
       const end = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
       this.selectBox(start.worldX, start.worldY, end.x, end.y);
       return;
     }
-
     const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const tileX = Math.floor(world.x / TILE_SIZE);
     const tileY = Math.floor(world.y / TILE_SIZE);
     if (tileX < 0 || tileY < 0 || tileX >= MAP_WIDTH || tileY >= MAP_HEIGHT) return;
-
     const hit = this.units.find((unit) =>
       unit.team === 'player' &&
       Math.hypot(unit.sprite.x - world.x, unit.sprite.y - world.y) < TILE_SIZE * 0.55
     );
-
     if (hit) {
       this.setSelection([hit]);
       this.statusText.setText('1 unit selected. Tap the ground to move.');
       return;
     }
-
     if (!this.selectedUnits.length) return;
     const issued = issueGroupMoveOrder(this.selectedUnits, tileX, tileY);
     this.drawSelectedPaths();
@@ -166,13 +257,15 @@ export default class BattleScene extends Phaser.Scene {
     }
   }
 
-  centerCamera() {
+  centerCamera(centerMap = false) {
     const camera = this.cameras.main;
     const mapWidth = MAP_WIDTH * TILE_SIZE;
     const mapHeight = MAP_HEIGHT * TILE_SIZE;
     camera.setBounds(0, 0, mapWidth, mapHeight);
-    const fitZoom = Math.min(camera.width / mapWidth, camera.height / mapHeight);
-    camera.setZoom(fitZoom);
-    camera.centerOn(mapWidth / 2, mapHeight / 2);
+    this.zoomLevels = calculateZoomLevels(camera.width, camera.height, mapWidth, mapHeight);
+    camera.setZoom(this.zoomLevels[this.zoomLevel] || this.zoomLevels[0]);
+    if (centerMap) camera.centerOn(mapWidth / 2, mapHeight / 2);
+    this.layoutZoomControls();
+    this.updateZoomControlStyles();
   }
 }
