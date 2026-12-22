@@ -42,8 +42,9 @@ export default class BattleScene extends Phaser.Scene {
 
   update(_time, delta) {
     const dt = Math.min(delta / 1000, 0.05);
+    for (const unit of this.units) updateUnitMovement(unit, dt);
+    resolveUnitSpacing(this.units);
     for (const unit of this.units) {
-      updateUnitMovement(unit, dt);
       unit.sprite.setPosition(unit.x * TILE_SIZE, unit.y * TILE_SIZE);
     }
 
