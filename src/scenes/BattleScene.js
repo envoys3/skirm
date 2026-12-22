@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { MAP_DATA, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE, TERRAIN } from '../map/mapData.js';
 import { createUnit } from '../units/unit.js';
-import { issueGroupMoveOrder, updateUnitMovement } from '../systems/movement.js';
+import { issueGroupMoveOrder, resolveUnitSpacing, updateUnitMovement } from '../systems/movement.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
