@@ -106,12 +106,12 @@ export function resolveUnitSpacing(units, minimumDistance = 0.58) {
         const angle = ((i + 1) * 12.9898 + (j + 1) * 78.233) % (Math.PI * 2);
         dx = Math.cos(angle);
         dy = Math.sin(angle);
-        distance = 1;
+        distance = 0;
       } else {
         dx /= distance;
         dy /= distance;
       }
-      const overlap = minimumDistance - Math.min(distance, minimumDistance);
+      const overlap = minimumDistance - distance;
       const aCanMove = a.moving;
       const bCanMove = b.moving;
       if (!aCanMove && !bCanMove) continue;
