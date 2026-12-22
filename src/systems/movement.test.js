@@ -106,3 +106,13 @@ test('group movement can route 30, 50 and 80 logical units', () => {
     assert.equal(issueGroupMoveOrder(units, 8, 13), count);
   }
 });
+
+import { resolveUnitSpacing } from './movement.js';
+test('spacing correction separates units that start at the exact same point', () => {
+  const a = createUnit({ id: 'overlap-a', team: 'player', tileX: 6, tileY: 20 });
+  const b = createUnit({ id: 'overlap-b', team: 'player', tileX: 6, tileY: 20 });
+  a.moving = true;
+  b.moving = true;
+  resolveUnitSpacing([a, b]);
+  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 0.57);
+});
