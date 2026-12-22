@@ -1,70 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="format-detection" content="telephone=no" />
-  <title>SKIRM</title>
-  <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body>
-  <div id="app">
-    <div class="topbar">
-      <div class="brand">SKIRM</div>
-      <div class="stat" id="goldStat">GOLD <b id="gold">120</b></div>
-      <div class="stat" id="incomeStat">INCOME <b id="income">+10/s</b></div>
-      <div class="stat" id="popStat">POP <b id="pop">0/12</b></div>
-      <div class="stat" id="timeStat">TIME <b id="timer">0:00</b></div>
-    </div>
-    <div id="stage">
-      <canvas id="view" width="288" height="384"></canvas>
-      <div id="notice" class="hidden"></div>
-      <div id="menu" class="screen">
-        <div class="card">
-          <h1>SKIRM</h1>
-          <p>Short desert war. Destroy the enemy bunker. Gold ticks in by itself. Tap a difficulty to preview its colors, tap again to start.</p>
-          <button class="diff" data-diff="patrol"><span class="swatch" style="background:#0058f8"></span><span class="swatch" style="background:#d82800"></span> PATROL — easiest, marches up the middle</button>
-          <button class="diff" data-diff="warden"><span class="swatch" style="background:#6844fc"></span><span class="swatch" style="background:#f8d800"></span> WARDEN — counters your army</button>
-          <button class="diff" data-diff="tyrant"><span class="swatch" style="background:#f87800"></span><span class="swatch" style="background:#f878b8"></span> TYRANT — flanks the sides</button>
-          <div class="help">Buy troops, tap to select, drag to move or attack. March sends troops at the enemy bunker. Hold keeps them in place.</div>
-        </div>
-      </div>
-      <div id="end" class="screen hidden">
-        <div class="card">
-          <h1 id="endTitle">VICTORY</h1>
-          <p id="endReason">enemy bunker destroyed by your troops</p>
-          <button id="againBtn">PLAY AGAIN</button>
-          <button id="menuBtn">CHANGE DIFFICULTY</button>
-        </div>
-      </div>
-    </div>
-    <div id="previewBar" class="preview-bar hidden">
-      <div id="previewHint">Tap the same difficulty again to start</div>
-      <div class="preview-diffs">
-        <button class="diff" data-diff="patrol">PATROL</button>
-        <button class="diff" data-diff="warden">WARDEN</button>
-        <button class="diff" data-diff="tyrant">TYRANT</button>
-      </div>
-    </div>
-    <div class="bottombar">
-      <button class="buy" id="buyInf">INFANTRY 50</button>
-      <button class="buy" id="buyGun">GUN 80</button>
-      <button class="buy" id="buyTank">TANK 120</button>
-      <button class="cmd" id="btnAll">ALL</button>
-      <button class="cmd" id="btnMarch">MARCH</button>
-      <button class="cmd" id="btnHold">HOLD</button>
-    </div>
-  </div>
-  <script src="js/config.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/sim.js"></script>
-  <script src="js/ai.js"></script>
-  <script src="js/sprites.js"></script>
-  <script src="js/render.js"></script>
-  <script src="js/main.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#101820" />
+    <meta name="description" content="SKIRM — a mobile-first tactical RTS." />
+    <title>SKIRM V2</title>
+  </head>
+  <body>
+    <main id="game" aria-label="SKIRM V2 game"></main>
+    <script type="module" src="/skirm/src/main.js"></script>
+  </body>
 </html>
