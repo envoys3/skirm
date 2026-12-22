@@ -56,14 +56,13 @@ test('zoom is clamped to strategic and tactical limits', () => {
 });
 test('anchored zoom preserves the world point beneath its anchor', () => {
   const camera = {
-    zoom: 1, scrollX: 0, scrollY: 0,
+    x: 0, y: 0, zoom: 1, scrollX: 0, scrollY: 0,
     setZoom(value) { this.zoom = value; },
-    setScroll(x, y) { this.scrollX = x; this.scrollY = y; },
-    getWorldPoint(x, y) { return { x: this.scrollX + x / this.zoom, y: this.scrollY + y / this.zoom }; }
+    setScroll(x, y) { this.scrollX = x; this.scrollY = y; }
   };
-  const before = camera.getWorldPoint(120, 240);
+  const before = { x: camera.scrollX + 120 / camera.zoom, y: camera.scrollY + 240 / camera.zoom };
   applyAnchoredZoom(camera, 2, 120, 240, 0.5, 3);
-  const after = camera.getWorldPoint(120, 240);
+  const after = { x: camera.scrollX + 120 / camera.zoom, y: camera.scrollY + 240 / camera.zoom };
   assert.ok(Math.abs(before.x - after.x) < 1e-10);
   assert.ok(Math.abs(before.y - after.y) < 1e-10);
 });
