@@ -35,18 +35,14 @@ The V2 movement prototype now includes:
 - The agreed 18×24 Open Front map
 - A* routing around impassable rocks and HQ tiles
 - Six friendly test units and one enemy marker
-- Tap-to-select individual units
-- Drag-box selection for multiple friendly units
+- Tap-to-select individual units and drag-box multi-selection
 - Group move orders with distinct nearby destination slots
-- Basic local spacing correction to reduce unit overlap
+- Local spacing correction, including deterministic handling of exact overlaps
+- Automated group-routing tests at 30, 50 and 80 logical units
 - Strategic, command and tactical zoom presets (1× / 2× / 3×)
 - Pinch zoom and two-finger camera pan
 - Zoom anchored to the gesture midpoint
-- Strategic, command and tactical zoom presets (1× / 2× / 3×)
-- Pinch zoom with two-finger pan
-- Zoom anchored around the gesture midpoint, with preset buttons
-- Automated tests for group destinations, path validity, movement completion and invalid replacement orders
 
-GitHub Actions has successfully run the movement tests and production build for the current prototype commit.
+GitHub Actions has successfully run the movement tests and production build for the current prototype code.
 
 This is **still an early movement prototype, not a complete playable RTS**. Robust traffic/path conflict handling, combat, objectives, economy, AI, swipe attack/move orders, full mobile controls and real device testing remain outstanding. No physical iPhone test has been performed.
