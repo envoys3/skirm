@@ -3,6 +3,7 @@ import { MAP_DATA, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE, TERRAIN } from '../map/mapD
 import { createUnit } from '../units/unit.js';
 import { issueGroupMoveOrder, resolveUnitSpacing, updateUnitMovement } from '../systems/movement.js';
 import { applyAnchoredZoom, applyPinchPan, calculateZoomLevels } from '../systems/cameraControls.js';
+import { issueAttackOrder } from '../systems/orders.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -27,6 +28,7 @@ export default class BattleScene extends Phaser.Scene {
 
   create() {
     this.pathGraphics = this.add.graphics().setDepth(20);
+    this.orderGraphics = this.add.graphics().setDepth(25);
     this.selectionGraphics = this.add.graphics().setDepth(30);
     this.drawMap();
     this.createDemoUnits();
@@ -93,7 +95,7 @@ export default class BattleScene extends Phaser.Scene {
       color: '#ffffff', backgroundColor: '#101820',
       padding: { x: 8, y: 6 }
     }).setScrollFactor(0).setDepth(100);
-    this.statusText = this.add.text(16, 46, 'Tap / drag-select. Two fingers pan and pinch to zoom.', {
+    this.statusText = this.add.text(16, 46, 'Swipe from a unit to move / attack. Two fingers pan and zoom.', {
       fontFamily: 'system-ui, sans-serif', fontSize: '12px',
       color: '#ffffff', backgroundColor: '#101820',
       padding: { x: 8, y: 5 }
@@ -197,6 +199,25 @@ export default class BattleScene extends Phaser.Scene {
     const dy = pointer.y - start.screenY;
     if (Math.hypot(dx, dy) > 10) {
       const end = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+      const startUnit = this.findUnitAtWorld(start.worldX, start.worldY, 'player');
+      if (startUnit) {
+        if (!this.selectedUnits.includes(startUnit)) this.setSelection([startUnit]);
+        const target = this.findUnitAtWorld(end.x, end.y, 'enemy');
+        if (target) {
+          const issued = issueAttackOrder(this.selectedUnits, target);
+          this.drawOrderIndicators();
+          this.statusText.setText(`Attack order assigned to ${issued} units. Combat system is next.`);
+        } else {
+          const tileX = Math.floor(end.x / TILE_SIZE);
+          const tileY = Math.floor(end.y / TILE_SIZE);
+          if (tileX < 0 || tileY < 0 || tileX >= MAP_WIDTH || tileY >= MAP_HEIGHT) return;
+          const issued = issueGroupMoveOrder(this.selectedUnits, tileX, tileY);
+          this.orderGraphics.clear();
+          this.drawSelectedPaths();
+          this.statusText.setText(`Move order sent to ${issued}/${this.selectedUnits.length} selected units.`);
+        }
+        return;
+      }
       this.selectBox(start.worldX, start.worldY, end.x, end.y);
       return;
     }
@@ -217,6 +238,41 @@ export default class BattleScene extends Phaser.Scene {
     const issued = issueGroupMoveOrder(this.selectedUnits, tileX, tileY);
     this.drawSelectedPaths();
     this.statusText.setText(`Move order sent to ${issued}/${this.selectedUnits.length} selected units.`);
+  }
+
+  findUnitAtWorld(worldX, worldY, team) {
+    return this.units.find((unit) =>
+      unit.team === team &&
+      Math.hypot(unit.x * TILE_SIZE - worldX, unit.y * TILE_SIZE - worldY) < TILE_SIZE * 0.55
+    );
+  }
+
+  drawOrderIndicators() {
+    this.orderGraphics.clear();
+    for (const unit of this.selectedUnits) {
+      if (unit.order?.type !== 'attack') continue;
+      const target = this.units.find((candidate) => candidate.id === unit.order.targetId);
+      if (!target) continue;
+      const sx = unit.x * TILE_SIZE;
+      const sy = unit.y * TILE_SIZE;
+      const tx = target.x * TILE_SIZE;
+      const ty = target.y * TILE_SIZE;
+      const angle = Math.atan2(ty - sy, tx - sx);
+      this.orderGraphics.lineStyle(3, 0xff7777, 0.95);
+      this.orderGraphics.beginPath();
+      this.orderGraphics.moveTo(sx, sy);
+      this.orderGraphics.lineTo(tx, ty);
+      this.orderGraphics.strokePath();
+      const head = TILE_SIZE * 0.22;
+      this.orderGraphics.beginPath();
+      this.orderGraphics.moveTo(tx, ty);
+      this.orderGraphics.lineTo(tx - head * Math.cos(angle - 0.55), ty - head * Math.sin(angle - 0.55));
+      this.orderGraphics.moveTo(tx, ty);
+      this.orderGraphics.lineTo(tx - head * Math.cos(angle + 0.55), ty - head * Math.sin(angle + 0.55));
+      this.orderGraphics.strokePath();
+      this.orderGraphics.lineStyle(2, 0xff7777, 0.9);
+      this.orderGraphics.strokeCircle(tx, ty, TILE_SIZE * 0.42);
+    }
   }
 
   selectBox(x1, y1, x2, y2) {
@@ -241,6 +297,7 @@ export default class BattleScene extends Phaser.Scene {
       );
     }
     this.drawSelectedPaths();
+    this.drawOrderIndicators();
   }
 
   drawSelectedPaths() {
