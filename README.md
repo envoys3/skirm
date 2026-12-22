@@ -20,17 +20,27 @@ npm install
 npm run dev
 ```
 
-Create a production build with:
+Run movement tests and create a production build with:
 
 ```sh
+npm test
 npm run build
 npm run preview
 ```
 
 ## Current status
 
-The first prototype includes the Phaser application shell, the agreed 18×24 Open Front map, PathFinding.js A* routing, a simulation-side unit record, and basic path-following movement for a test unit. Tap the blue unit, then tap a walkable tile to issue a move order.
+The V2 movement prototype now includes:
 
-This is **an early movement prototype, not yet a complete playable RTS**. Group selection, unit collision, combat, objectives, economy, AI, camera gestures and full mobile controls remain to be implemented.
+- The agreed 18×24 Open Front map
+- A* routing around impassable rocks and HQ tiles
+- Six friendly test units and one enemy marker
+- Tap-to-select individual units
+- Drag-box selection for multiple friendly units
+- Group move orders with distinct nearby destination slots
+- Basic local spacing correction to reduce unit overlap
+- Automated tests for group destinations, path validity, movement completion and invalid replacement orders
 
-Automated build workflow configuration has been added, but no successful build run has been observed yet. No physical iPhone test has been performed.
+GitHub Actions has successfully run the movement tests and production build for the current prototype commit.
+
+This is **still an early movement prototype, not a complete playable RTS**. Robust traffic/path conflict handling, combat, objectives, economy, AI, camera gestures, full mobile controls and real device testing remain outstanding. No physical iPhone test has been performed.
