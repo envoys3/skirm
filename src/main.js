@@ -7,6 +7,7 @@ const game = new Phaser.Game({
   parent: 'game',
   backgroundColor: '#101820',
   scene: [BattleScene],
+  input: { activePointers: 3 },
   scale: {
     mode: Phaser.Scale.RESIZE,
     width: 720,
