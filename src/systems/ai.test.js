@@ -146,6 +146,19 @@ test('if every objective is unsafe, retreating units fall back toward their HQ',
   assert.equal(survivor.order?.destination?.y, 3);
 });
 
+test('retreating AI redirects when its regroup objective becomes unsafe', () => {
+  const state = createAIState();
+  const survivor = unit('survivor', 'enemy', 'tank', 9, 10);
+  const objectives = createObjectives();
+  state.retreating.set(survivor.id, survivor.type);
+  state.regroupTarget = {
+    objectiveId: 'center', x: 9, y: 12, tileX: 9, tileY: 12
+  };
+  const player = unit('player-pressure', 'player', 'infantry', 9, 11);
+  updateAI(state, context([survivor, player], objectives), 0.05);
+  assert.notEqual(state.regroupTarget.objectiveId, 'center');
+});
+
 test('AI does not purchase when it cannot afford the cheapest option', () => {
   const state = createAIState();
   const supplies = createSupplyState(5);
