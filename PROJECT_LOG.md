@@ -1,3 +1,14 @@
+## Latest milestone — Movement tuning, pause/quit menu and end-of-match results (2026-12-23)
+
+- User reported tanks intermittently stutter/freeze, infantry move too quickly, the end-of-match (EoM) screen is missing, and requested pause/quit controls.
+- Removed the separate per-frame unit-spacing correction from the live battle update loop. It could nudge moving units sideways off their route after path movement; the agreed wait-when-blocked / resume-original-path rule remains.
+- Set initial class movement speeds to infantry 1.9, gun 1.55 and tank 1.35 tiles/sec (infantry fastest, tanks slowest). These are prototype tuning values, not final balance.
+- Added a top-left PAUSE control. The pause menu freezes simulation and match time, offers Resume and Quit Match, and asks for confirmation before abandoning a match.
+- Added a full-screen EoM overlay for Victory/Defeat/Draw with result reason, both HQ health values, time remaining and a Play Again button returning to army selection.
+- Added unit speed tests and retained existing blocked-movement tests.
+- Code changes are committed on `v2`; no V1 files were changed.
+- Not yet run through CI, a browser playtest or a physical iPhone test. Do not describe these changes as verified or deployed until those checks occur.
+
 # SKIRM V2 — Project Log and Handover
 
 Use this file as the concise checkpoint when continuing in a new conversation. Add newest entries at the top.
