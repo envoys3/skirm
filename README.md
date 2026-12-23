@@ -41,6 +41,9 @@ The V2 prototype now includes:
 - Infantry, gun and tank health, weapon ranges, fire intervals and matchup damage
 - Distinct infantry squad, gun and tank silhouettes in the combat test scene
 - Live health bars, brief firing tracers and impact flashes
+- HQ health pools and automatic defensive weapons
+- HQs target the nearest enemy in range, with type-based damage
+- Immediate victory/defeat when an HQ is destroyed
 - Autonomous engagement of enemies inside weapon range, with movement orders resuming after combat
 - Gun deployment and pack-up delays (2 seconds each)
 - Combat simulation tests for target priority, range, cooldowns, damage, movement resumption and gun setup
