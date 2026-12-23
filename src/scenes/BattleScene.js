@@ -191,15 +191,15 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   createHud() {
-    this.titleText = this.add.text(68, 16, 'SKIRM V2 · NORMAL AI', {
+    this.titleText = this.add.text(78, 16, 'SKIRM V2 · NORMAL AI', {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px',
       color: '#ffffff', backgroundColor: '#101820',
       padding: { x: 8, y: 6 }
     }).setScrollFactor(0).setDepth(100);
-    this.menuButton = this.add.text(16, 16, 'Ⅱ', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '16px', fontStyle: 'bold',
+    this.menuButton = this.add.text(16, 16, 'PAUSE', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '11px', fontStyle: 'bold',
       color: '#ffffff', backgroundColor: '#263746',
-      padding: { x: 11, y: 6 }
+      padding: { x: 9, y: 9 }
     }).setScrollFactor(0).setDepth(120).setInteractive({ useHandCursor: true });
     this.menuButton.on('pointerdown', (pointer) => {
       pointer.event?.stopPropagation?.();
@@ -494,7 +494,7 @@ export default class BattleScene extends Phaser.Scene {
     });
     this.timerText?.setPosition(width / 2, 16);
     this.menuButton?.setPosition(16, 16);
-    this.titleText?.setPosition(68, 16);
+    this.titleText?.setPosition(78, 16);
     this.layoutOverlayControls?.();
 
     const dockHeight = 70;
