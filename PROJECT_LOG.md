@@ -91,8 +91,9 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - No V2 deployment has been made to the V1 public page.
 
 ### Latest verified state
-- Latest verified code commit: pending HQ assault CI run.
-- Latest verified CI run: pending.
+- Latest verified code commit: `718a27c6b43f96f701edb7e5279bc318b6229d1e`.
+- Latest verified CI run: https://github.com/envoys3/skirm/actions/runs/51304157768
+- CI result: success. Automated tests and production build passed.
 - CI result: success. Automated tests and production build both passed.
 - Current state: early prototype with army selection, movement, camera, objectives, Supply, reinforcements, deterministic combat and a basic Easy/Normal AI. Not yet a complete playable RTS.
 - No physical iPhone test has been performed.
