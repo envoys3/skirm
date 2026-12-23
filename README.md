@@ -47,6 +47,9 @@ The V2 prototype now includes:
 - Three central objectives with presence-based capture and contest rules
 - Capture progress pauses and resumes without decay; capture takes 10 seconds
 - Objective ownership and capture progress are shown on the battlefield
+- Supply accrues from passive income and uncontested owned objectives
+- Unit kills award Supply based on the defeated unit's proposed purchase cost
+- Player Supply balance is displayed in the HUD
 - Immediate victory/defeat when an HQ is destroyed
 - Autonomous engagement of enemies inside weapon range, with movement orders resuming after combat
 - Gun deployment and pack-up delays (2 seconds each)
