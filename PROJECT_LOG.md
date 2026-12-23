@@ -4,6 +4,15 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ## Current checkpoint — 2026-12-23
 
+### Latest milestone: objective capture
+- Added the three central objectives at the approved map positions.
+- Implemented radius-two presence capture, with any unit type/counting equally and a fixed ten-second capture duration.
+- Capture pauses while contested or when no eligible non-fighting capturing unit remains; progress is preserved without decay.
+- Current owner retains ownership until the opposing side completes capture.
+- Added objective income eligibility helper: owned objectives stop paying while any enemy is present.
+- Integrated ownership rings, contest indicator, capture progress bars and a player objective counter into the battle scene.
+- Added automated tests for capture time, unit-count neutrality, contest, pause/resume, owner retention and income eligibility.
+
 ### Latest milestone: match timer and timeout scoring
 - Added a five-minute match clock to the battle scene.
 - At timeout, the winner is determined by remaining HQ health percentage; equal percentages draw.
@@ -45,7 +54,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Added combat tests. CI initially exposed incorrect test assumptions; those were corrected, and the latest run passed.
 
 ### Immediate next task
-Allow player units to designate and damage the enemy HQ. HQ damage values for infantry/gun/tank have not been agreed, so do not invent final balance values: recommend a simple starting proposal for user approval. Then implement objective capture and Supply. Do not jump ahead into unrelated redesign or re-open already settled decisions without a concrete reason.
+Implement Supply income accumulation using the already proposed economy rates, clearly label these values as untested balance proposals, then build reinforcement purchasing/queue/spawn behavior. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values because the user has not explicitly approved them. Do not jump ahead into unrelated redesign or re-open already settled decisions without a concrete reason.
 
 ### Continuity instructions
 - User is new to RTS/game development; explain technical trade-offs in plain language and take responsibility for implementation details.
