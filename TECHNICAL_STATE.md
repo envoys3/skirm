@@ -71,8 +71,8 @@ This document records the implementation state and engineering constraints. Upda
 - HQ automatically targets the nearest enemy unit in range; HQ destruction resolves victory/defeat immediately (simultaneous destruction is a draw).
 - Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
 - Scene renders live health bars, short firing tracers and impact flashes; gun deployment has a small visual indicator.
-- Latest verified commit: `f3ff0b008eeec1c0f02579a40e9098255112cc1b`.
-- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51299367738
+- Latest verified code commit: `0387a14d8350249d60e1344b6c41f531a91aae4e`.
+- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51300875048
 - That run completed successfully: automated tests and production build passed.
 
 ## Important implementation behavior
@@ -97,6 +97,7 @@ This document records the implementation state and engineering constraints. Upda
 - Supply balance starts at the proposed 30 reserve per side; passive income and uncontested objective income are implemented using proposed, untested rates.
 - Unit kills award the proposed 30% purchase-cost reward. Player HUD displays whole-number Supply.
 - Reinforcement purchase queue, proposed costs/prep times, full pre-spawn cancellation refund, multiple HQ-adjacent spawn slots and retry-when-blocked behavior are implemented.
+- Player can purchase infantry/guns/tanks from the HUD; each visible queued item can be tapped to cancel for a full refund.
 - Spawned reinforcements receive five seconds of protection, can move, and cannot deal or receive damage during protection.
 - Player units do not yet damage HQs, so normal gameplay cannot currently reduce HQ health through player orders; this remains a core combat task.
 - No full AI opponent.
