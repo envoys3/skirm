@@ -33,6 +33,8 @@ This document records the implementation state and engineering constraints. Upda
 - `src/systems/orders.js`: move/attack order helpers.
 - `src/systems/combat.js`: deterministic combat simulation.
 - `src/systems/combat.test.js`: combat rule tests.
+- `src/systems/hq.js`: HQ health, defensive weapons and match-result resolution.
+- `src/systems/hq.test.js`: HQ weapon and victory tests.
 - `src/units/unit.js`: logical unit construction and initial class stats.
 - `src/scenes/BattleScene.js`: Phaser battle scene, input, rendering and system integration.
 - `index.html`: Vite entry page.
@@ -58,6 +60,8 @@ This document records the implementation state and engineering constraints. Upda
   - movement pause/resume around local engagements;
   - two-second gun deploy/pack-up states.
 - Unit simulation includes alive/HP and combat state fields.
+- HQ simulation: 1500 HP each, 5-tile range, 1.5-second firing interval and class-specific damage.
+- HQ automatically targets the nearest enemy unit in range; HQ destruction resolves victory/defeat immediately (simultaneous destruction is a draw).
 - Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
 - Scene renders live health bars, short firing tracers and impact flashes; gun deployment has a small visual indicator.
 - Latest verified commit at time of writing: `edd6b2a9ec1a95ea3af51fc376644a61233a5e08`.
@@ -81,7 +85,7 @@ This document records the implementation state and engineering constraints. Upda
 - No full playable match loop yet.
 - No objective capture logic or Supply economy.
 - No reinforcement purchase queue, spawning or spawn protection.
-- No HQ health/damage/destruction logic.
+- HQ health/damage/destruction simulation is implemented in the prototype; timer-based end-of-match health comparison is not yet implemented.
 - No full AI opponent.
 - Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
 - Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
@@ -104,7 +108,7 @@ This document records the implementation state and engineering constraints. Upda
 
 1. Improve combat presentation: clear team/unit silhouettes, health display, muzzle/impact feedback and readable attack states.
 2. Validate target selection, attack/move override and gun deployment behavior in the running scene.
-3. Implement HQ health, HQ weapons and destruction/victory handling.
+3. Implement the match timer and end-of-time HQ health-percentage comparison.
 4. Implement objective presence, contest, capture-pause/resume and ownership rules.
 5. Implement Supply income and reinforcement queue/spawn behavior.
 6. Implement AI and full match loop.
