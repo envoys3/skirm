@@ -7,7 +7,7 @@ test('combat uses the agreed damage matchup table', () => {
   const attacker = createUnit({ id: 'gun', team: 'player', tileX: 5, tileY: 5, type: 'gun' });
   const infantry = createUnit({ id: 'inf', team: 'enemy', tileX: 6, tileY: 5, type: 'infantry' });
   const tank = createUnit({ id: 'tank', team: 'enemy', tileX: 7, tileY: 5, type: 'tank' });
-  updateCombat([attacker, infantry, tank], 0.01);
+  updateCombat([attacker, infantry, tank], 2.01);
   assert.equal(infantry.hp, 90);
   assert.equal(tank.hp, 260);
 });
