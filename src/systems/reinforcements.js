@@ -3,7 +3,7 @@ import { SUPPLY_RULES } from './supply.js';
 
 export const REINFORCEMENT_RULES = Object.freeze({
   prepSeconds: Object.freeze({ infantry: 8, gun: 13, tank: 20 }),
-  spawnProtectionSeconds: 5
+  spawnProtectionSeconds: 10
 });
 
 export function createReinforcementState() {
@@ -34,8 +34,9 @@ export function cancelReinforcement(state, supplies, team, reinforcementId) {
 }
 
 function getSpawnCandidates(team) {
-  const nearRow = team === 'player' ? 20 : 2;
-  const farRow = team === 'player' ? 21 : 3;
+  // Prefer the row closest to the friendly HQ so reinforcements emerge behind the front line.
+  const nearRow = team === 'player' ? 21 : 2;
+  const farRow = team === 'player' ? 20 : 3;
   const columns = [8, 9, 7, 10, 6, 11];
   return [nearRow, farRow].flatMap((y) => columns.map((x) => ({ x, y })));
 }
