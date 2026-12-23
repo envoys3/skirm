@@ -64,30 +64,67 @@ export function issueGroupMoveOrder(units, goalX, goalY) {
   return issued;
 }
 
-export function updateUnitMovement(unit, deltaSeconds) {
-  if (!unit.moving || unit.path.length === 0 || deltaSeconds <= 0) return;
+export const MOVEMENT_RULES = Object.freeze({
+  blockedWarningSeconds: 2,
+  unitClearance: 0.52
+});
+
+/**
+ * Formation-preserving movement: a unit waits when another living unit
+ * occupies its next waypoint. It never calculates an alternate route.
+ */
+export function updateUnitMovement(unit, deltaSeconds, allUnits = [unit]) {
+  if (!unit.moving || unit.path.length === 0 || deltaSeconds <= 0) {
+    if (!unit.moving || unit.path.length === 0) {
+      unit.blockedSeconds = 0;
+      unit.blocked = false;
+    }
+    return;
+  }
 
   let remainingDistance = unit.speed * deltaSeconds;
+  let movedDistance = 0;
   while (remainingDistance > 0 && unit.path.length > 0) {
     const next = unit.path[0];
     const dx = next.x - unit.x;
     const dy = next.y - unit.y;
     const distance = Math.hypot(dx, dy);
 
-    if (distance <= remainingDistance || distance < 0.0001) {
-      unit.x = next.x;
-      unit.y = next.y;
+    if (distance < 0.0001) {
       unit.path.shift();
-      remainingDistance -= distance;
-    } else {
-      const ratio = remainingDistance / distance;
-      unit.x += dx * ratio;
-      unit.y += dy * ratio;
-      remainingDistance = 0;
+      continue;
     }
+
+    const step = Math.min(distance, remainingDistance);
+    const candidateX = unit.x + dx / distance * step;
+    const candidateY = unit.y + dy / distance * step;
+    const blockedByUnit = allUnits.some((other) =>
+      other !== unit && other.alive &&
+      Math.hypot(candidateX - other.x, candidateY - other.y) < MOVEMENT_RULES.unitClearance
+    );
+
+    if (blockedByUnit) {
+      unit.blockedSeconds = (unit.blockedSeconds ?? 0) + deltaSeconds;
+      unit.blocked = unit.blockedSeconds >= MOVEMENT_RULES.blockedWarningSeconds;
+      return;
+    }
+
+    unit.x = candidateX;
+    unit.y = candidateY;
+    movedDistance += step;
+    remainingDistance -= step;
+    if (step >= distance - 0.0001) unit.path.shift();
   }
 
-  if (unit.path.length === 0) unit.moving = false;
+  if (movedDistance > 0) {
+    unit.blockedSeconds = 0;
+    unit.blocked = false;
+  }
+  if (unit.path.length === 0) {
+    unit.moving = false;
+    unit.blockedSeconds = 0;
+    unit.blocked = false;
+  }
 }
 
 /**
