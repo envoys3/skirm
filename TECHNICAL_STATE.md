@@ -39,8 +39,8 @@ This document records the implementation state and engineering constraints. Upda
 - `src/systems/orders.js`: move/attack order helpers.
 - `src/systems/combat.js`: deterministic combat simulation.
 - `src/systems/combat.test.js`: combat rule tests.
-- `src/systems/hq.js`: HQ health, defensive weapons and match-result resolution.
-- `src/systems/hq.test.js`: HQ weapon, victory and timeout tests.
+- `src/systems/hq.js`: HQ health, defensive weapons, unit HQ assault and match-result resolution.
+- `src/systems/hq.test.js`: HQ weapon, unit assault, victory and timeout tests.
 - `src/systems/objectives.js`: objective setup, capture/contest rules and objective income eligibility.
 - `src/systems/objectives.test.js`: objective capture, contest, pause/resume and income eligibility tests.
 - `src/systems/supply.js`: passive/objective Supply income and kill rewards.
@@ -82,13 +82,15 @@ This document records the implementation state and engineering constraints. Upda
   - movement pause/resume around local engagements;
   - two-second gun deploy/pack-up states.
 - Unit simulation includes alive/HP and combat state fields.
-- HQ simulation: 1500 HP each, 5-tile range, 1.5-second firing interval and class-specific damage.
+- HQ simulation: 1500 HP each, 5-tile defensive range, 1.5-second firing interval and class-specific damage.
+- Explicit HQ assault orders: infantry deal 5 damage/1 second, guns 10 damage/2 seconds, tanks 40 damage/1.5 seconds. These are the approved first prototype values.
+- Units must be within their own weapon range to damage a designated enemy HQ; attack orders hold position rather than chase. Guns deploy for two seconds before firing.
+- Spawn-protected units cannot damage HQs. AI explicitly attacks the player HQ when in range.
 - HQ automatically targets the nearest enemy unit in range; HQ destruction resolves victory/defeat immediately (simultaneous destruction is a draw).
 - Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
 - Scene renders live health bars, short firing tracers and impact flashes; gun deployment has a small visual indicator.
-- Latest verified code commit: `08fe35a922df70ceb4c5ba4f749ca408b218b9ea`.
-- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51303081138
-- That run completed successfully: automated tests and production build passed.
+- Latest verified code commit: pending HQ assault CI run.
+- Latest verified GitHub Actions run: pending.
 
 ## Important implementation behavior
 
@@ -107,7 +109,7 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Known limitations / not yet implemented
 
-- Neither player nor AI units can currently damage HQ. Player-unit HQ damage values remain unapproved, and the HQ assault/victory loop is not complete.
+- HQ assault values are approved prototype values but remain untested in a live browser/device match; balance may change after playtesting.
 - The selection screen and battle flow have not been visually verified in a running browser or on a physical iPhone.
 
 - The project is still an early prototype, not yet a complete playable RTS.
@@ -118,7 +120,7 @@ This document records the implementation state and engineering constraints. Upda
 - Reinforcement purchase queue, proposed costs/prep times, full pre-spawn cancellation refund, multiple HQ-adjacent spawn slots and retry-when-blocked behavior are implemented.
 - Player can purchase infantry/guns/tanks from the HUD; each visible queued item can be tapped to cancel for a full refund.
 - Spawned reinforcements receive five seconds of protection, can move, and cannot deal or receive damage during protection.
-- Player units do not yet damage HQs, so normal gameplay cannot currently reduce HQ health through player orders; this remains a core combat task.
+- Player units can designate enemy HQs with the existing swipe-to-attack gesture. Only explicitly ordered units attack an HQ; ordinary target acquisition remains focused on enemy units.
 - AI is deterministic and uses simple heuristics; it is not yet a sophisticated opponent and has not been playtested for difficulty balance. Its cadence/defender limits are initial tuning values, not approved final balance.
 - Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
 - Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
@@ -139,7 +141,6 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Next implementation priorities
 
-1. Validate the army-selection-to-battle flow and Easy/Normal AI behavior in a running browser.
-2. Resolve the player-unit HQ damage rules and implement them only after the user approves the design values.
-3. Improve combat presentation with casualty animation, projectiles, explosions and smoke.
-4. Revisit mobile camera/map scale and conduct real iPhone testing.
+1. Validate the selection-to-battle flow, HQ assault and Easy/Normal AI behavior in a running browser.
+2. Improve combat presentation with casualty animation, projectiles, explosions and smoke.
+3. Revisit mobile camera/map scale and conduct real iPhone testing.

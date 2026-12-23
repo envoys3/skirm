@@ -4,6 +4,17 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ## Current checkpoint — 2026-12-23
 
+### Latest milestone: HQ assault and destruction damage
+- Implemented the approved prototype HQ damage values: infantry 5 damage every 1 second; gun 10 every 2 seconds; tank 40 every 1.5 seconds.
+- Player can designate an enemy HQ by swiping from a selected friendly unit to the HQ; attack orders are explicit and do not cause unlimited pursuit.
+- Units only damage a designated enemy HQ while within their normal weapon range; they hold position outside range.
+- Guns retain the existing two-second deployment requirement before firing at an HQ.
+- Spawn-protected units cannot damage HQs. HQs at zero HP immediately resolve victory/defeat; existing timeout comparison remains.
+- AI units explicitly attack the player HQ when it is within their weapon range; existing immediate-HQ-threat defence logic remains.
+- Added tests for each unit's HQ damage, range, cooldown, gun deployment, spawn protection, dead HQs and AI HQ attack orders.
+- Values are approved initial prototype balance and still need playtesting.
+
+
 ### Latest milestone: Easy / Normal AI opponent
 - Added a deterministic AI controller that uses the same Supply balance and reinforcement queue as the player; it has no bonus income or hidden resources.
 - Easy AI purchases less frequently and chooses the least represented unit type in its current force. It sends at most one unit to respond to an immediate threat near its HQ.
@@ -80,8 +91,8 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - No V2 deployment has been made to the V1 public page.
 
 ### Latest verified state
-- Latest verified code commit: `08fe35a922df70ceb4c5ba4f749ca408b218b9ea`.
-- Latest verified CI run: https://github.com/envoys3/skirm/actions/runs/51303081138
+- Latest verified code commit: pending HQ assault CI run.
+- Latest verified CI run: pending.
 - CI result: success. Automated tests and production build both passed.
 - Current state: early prototype with army selection, movement, camera, objectives, Supply, reinforcements, deterministic combat and a basic Easy/Normal AI. Not yet a complete playable RTS.
 - No physical iPhone test has been performed.
@@ -96,7 +107,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Added combat tests. CI initially exposed incorrect test assumptions; those were corrected, and the latest run passed.
 
 ### Immediate next task
-Validate the complete selection-to-battle flow and AI behavior in a running browser; review portrait layout and touch behavior on an iPhone. Then resolve player-unit HQ damage rules before implementing the full attack-the-HQ victory loop. Keep proposed economy values, prices and prep times labelled untested.
+Validate the complete selection-to-battle flow and AI behavior in a running browser; review portrait layout and touch behavior on an iPhone. Validate HQ assault and the complete selection-to-battle flow in a running browser, then review portrait layout and touch behavior on an iPhone. Keep proposed economy values, prices and prep times labelled untested.
 
 ### Continuity instructions
 - User is new to RTS/game development; explain technical trade-offs in plain language and take responsibility for implementation details.
