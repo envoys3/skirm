@@ -4,6 +4,14 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ## Current checkpoint — 2026-12-23
 
+### Latest milestone: HQ combat and victory state
+- Added HQ entities with 1500 HP, 5-tile weapon range, 1.5-second firing interval and class-based damage (infantry 12, gun 8, tank 4).
+- HQ weapons automatically target the nearest living enemy in range.
+- Added immediate match-result resolution when an HQ is destroyed; simultaneous destruction resolves as a draw.
+- Integrated HQ shots, health bars and victory/defeat messaging into the scene.
+- Added automated tests for HQ range, target priority, cooldown, damage and victory state.
+- This is prototype simulation and has not yet been checked in a running browser or on a physical iPhone.
+
 ### Latest milestone: first combat presentation pass
 - Added distinct visual silhouettes for infantry squads (five soldier figures), guns and tanks.
 - Added live health bars, brief firing tracers and impact flashes.
@@ -31,7 +39,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Added combat tests. CI initially exposed incorrect test assumptions; those were corrected, and the latest run passed.
 
 ### Immediate next task
-Verify the combat presentation changes through CI, then validate the scene in a running browser when a preview environment is available. Next gameplay milestone after that: HQ health, HQ weapons and destruction/victory handling. Do not jump ahead into unrelated redesign or re-open already settled decisions without a concrete reason.
+Verify the combined combat/HQ changes through CI. Then add the match timer and end-of-time HQ health-percentage comparison. After that, implement objective capture and Supply. Do not jump ahead into unrelated redesign or re-open already settled decisions without a concrete reason.
 
 ### Continuity instructions
 - User is new to RTS/game development; explain technical trade-offs in plain language and take responsibility for implementation details.
