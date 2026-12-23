@@ -58,6 +58,8 @@ This document records the implementation state and engineering constraints. Upda
   - movement pause/resume around local engagements;
   - two-second gun deploy/pack-up states.
 - Unit simulation includes alive/HP and combat state fields.
+- Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
+- Scene renders live health bars, short firing tracers and impact flashes; gun deployment has a small visual indicator.
 - Latest verified commit at time of writing: `edd6b2a9ec1a95ea3af51fc376644a61233a5e08`.
 - Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51297834234
 - That run completed successfully: automated tests and production build passed.
@@ -81,8 +83,8 @@ This document records the implementation state and engineering constraints. Upda
 - No reinforcement purchase queue, spawning or spawn protection.
 - No HQ health/damage/destruction logic.
 - No full AI opponent.
-- No final squad-of-five soldier visuals or casualty rendering.
-- No final weapon effects, projectiles, impact effects, explosions, smoke or polished health bars.
+- Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
+- Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
 - No robust dynamic traffic/deadlock/obstacle avoidance or automatic repathing.
 - Camera initial fit behavior is prototype-only; revisit to ensure the map is not permanently shrunk to fit a phone.
 - No physical iPhone/browser test has been performed.
