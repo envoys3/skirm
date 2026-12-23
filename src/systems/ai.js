@@ -187,11 +187,11 @@ function issueRegroupOrders(state, units, objectives, playerHQ) {
   const current = state.regroupTarget?.objectiveId
     ? objectives.find((objective) => objective.id === state.regroupTarget.objectiveId)
     : null;
-  const currentUnsafe = current && (
-    current.owner === 'player' ||
-    units.some((unit) => unit.alive && unit.team === 'player' &&
-      distance(unit, current) <= AI_RULES.normal.regroupSafetyRange)
+  const targetUnsafe = state.regroupTarget && units.some((unit) =>
+    unit.alive && unit.team === 'player' &&
+    distance(unit, state.regroupTarget) <= AI_RULES.normal.regroupSafetyRange
   );
+  const currentUnsafe = (current && current.owner === 'player') || targetUnsafe;
 
   if (!state.regroupTarget || currentUnsafe) {
     const next = chooseRegroupTarget(reference, objectives, units);
