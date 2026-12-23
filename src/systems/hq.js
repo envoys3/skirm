@@ -63,23 +63,32 @@ export function getTimeoutResult(hqs) {
 
 
 function findHQApproachPath(unit, hq) {
+  const unitTileX = Math.floor(unit.x);
+  const unitTileY = Math.floor(unit.y);
   const candidates = [];
   for (let y = 0; y < MAP_HEIGHT; y += 1) {
     for (let x = 0; x < MAP_WIDTH; x += 1) {
       if (MAP_DATA[y][x] === TERRAIN.ROCK || MAP_DATA[y][x] === TERRAIN.HQ) continue;
-      const distance = Math.hypot(x + 0.5 - hq.x, y + 0.5 - hq.y);
-      if (distance <= UNIT_STATS[unit.type].range) candidates.push({ x, y, distance });
+      const hqDistance = Math.hypot(x + 0.5 - hq.x, y + 0.5 - hq.y);
+      if (hqDistance <= UNIT_STATS[unit.type].range) {
+        candidates.push({
+          x, y,
+          unitDistance: Math.hypot(x + 0.5 - unit.x, y + 0.5 - unit.y)
+        });
+      }
     }
   }
 
-  let bestPath = null;
-  for (const candidate of candidates.sort((a, b) => a.distance - b.distance)) {
-    const path = findTilePath(Math.floor(unit.x), Math.floor(unit.y), candidate.x, candidate.y);
-    if (!path.length && (Math.floor(unit.x) !== candidate.x || Math.floor(unit.y) !== candidate.y)) continue;
-    if (!bestPath || path.length < bestPath.length) bestPath = path;
-    if (bestPath.length === 0) break;
+  // Try the closest firing tiles first and stop at the first reachable one.
+  candidates.sort((a, b) => a.unitDistance - b.unitDistance);
+  for (const candidate of candidates) {
+    const path = findTilePath(unitTileX, unitTileY, candidate.x, candidate.y);
+    if (path.length) return path;
+    if (unitTileX === candidate.x && unitTileY === candidate.y) {
+      return [[candidate.x, candidate.y]];
+    }
   }
-  return bestPath;
+  return null;
 }
 
 /**
