@@ -7,6 +7,7 @@ import { issueAttackOrder } from '../systems/orders.js';
 import { updateCombat } from '../systems/combat.js';
 import { createHQ, getMatchResult, getTimeoutResult, updateHQCombat } from '../systems/hq.js';
 import { createObjectives, updateObjectives } from '../systems/objectives.js';
+import { awardKillReward, createSupplyState, updateSupply } from '../systems/supply.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -45,6 +46,7 @@ export default class BattleScene extends Phaser.Scene {
     this.matchResult = null;
     this.matchTimeRemaining = 300;
     this.objectives = createObjectives();
+    this.supplies = createSupplyState();
     this.createObjectiveLabels();
     this.createDemoUnits();
     this.input.on('pointerdown', (pointer) => this.handlePointerDown(pointer));
@@ -64,17 +66,28 @@ export default class BattleScene extends Phaser.Scene {
     resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
     const hqShots = updateHQCombat(this.hqs, this.units, dt);
-    const objectiveEvents = updateObjectives(this.objectives, this.units, dt);
-    for (const shot of [...shots, ...hqShots]) this.addCombatEffect(shot);
+    updateObjectives(this.objectives, this.units, dt);
+    const allShots = [...shots, ...hqShots];
+    for (const shot of allShots) {
+      if (shot.killed) {
+        const target = this.units.find((unit) => unit.id === shot.targetId);
+        const attacker = [...this.units, ...this.hqs].find((entity) => entity.id === shot.attackerId);
+        if (target && attacker) awardKillReward(this.supplies, attacker.team, target.type);
+      }
+      this.addCombatEffect(shot);
+    }
+    updateSupply(this.supplies, this.objectives, this.units, dt);
     this.matchResult = getMatchResult(this.hqs);
     if (!this.matchResult && this.matchTimeRemaining <= 0) this.matchResult = getTimeoutResult(this.hqs);
     this.updateTimerText();
     this.drawObjectiveIndicators();
     this.updateObjectiveText();
+    this.updateSupplyText();
     if (this.matchResult) {
-      const message = this.matchResult === 'draw' ? 'DRAW · BOTH HQs DESTROYED'
-        : this.matchResult === 'player' ? 'VICTORY · ENEMY HQ DESTROYED'
-        : 'DEFEAT · YOUR HQ DESTROYED';
+      const timedOut = this.matchTimeRemaining <= 0;
+      const message = this.matchResult === 'draw' ? (timedOut ? 'DRAW · HQ HEALTH TIED' : 'DRAW · BOTH HQs DESTROYED')
+        : this.matchResult === 'player' ? (timedOut ? 'VICTORY · HQ HEALTH LEAD' : 'VICTORY · ENEMY HQ DESTROYED')
+        : (timedOut ? 'DEFEAT · HQ HEALTH TRAIL' : 'DEFEAT · YOUR HQ DESTROYED');
       this.statusText.setText(message);
     }
     for (const unit of this.units) {
@@ -171,6 +184,10 @@ export default class BattleScene extends Phaser.Scene {
       fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: '#ffffff',
       backgroundColor: '#101820', padding: { x: 8, y: 5 }
     }).setScrollFactor(0).setDepth(100);
+    this.supplyText = this.add.text(16, 98, 'SUPPLY 30', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: '#ffffff',
+      backgroundColor: '#101820', padding: { x: 8, y: 5 }
+    }).setScrollFactor(0).setDepth(100);
     this.timerText = this.add.text(this.cameras.main.width / 2, 16, '05:00', {
       fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: 'bold',
       color: '#ffffff', backgroundColor: '#101820', padding: { x: 9, y: 6 }
@@ -194,6 +211,10 @@ export default class BattleScene extends Phaser.Scene {
     if (!this.objectiveText) return;
     const owned = this.objectives.filter((objective) => objective.owner === 'player').length;
     this.objectiveText.setText(`OBJECTIVES ${owned}/3`);
+  }
+
+  updateSupplyText() {
+    if (this.supplyText) this.supplyText.setText(`SUPPLY ${Math.floor(this.supplies.player)}`);
   }
 
   drawObjectiveIndicators() {
