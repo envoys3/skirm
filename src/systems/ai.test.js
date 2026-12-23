@@ -113,6 +113,7 @@ test('a failing HQ assault withdraws survivors to regroup instead of continuing 
   const survivor = unit('survivor', 'enemy', 'tank', 9, 10);
   const lost = unit('lost', 'enemy', 'tank', 8, 10);
   lost.alive = false;
+  lost.lastKilledByType = 'gun';
   const units = [survivor, lost];
   state.hqAssault = {
     targetHQId: 'player-hq',
@@ -123,7 +124,7 @@ test('a failing HQ assault withdraws survivors to regroup instead of continuing 
   updateAI(state, context(units), 0.05);
   assert.equal(state.hqAssault, null);
   assert.equal(state.retreating.has('survivor'), true);
-  assert.equal(state.assaultLosses.tank, 1);
+  assert.equal(state.assaultLosses.gun, 1);
   assert.notEqual(survivor.order?.targetKind, 'hq');
 });
 
