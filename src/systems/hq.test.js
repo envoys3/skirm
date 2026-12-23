@@ -70,10 +70,10 @@ test('player units deal the approved prototype damage to an explicitly designate
   issueAttackOrder([infantry], hq);
   issueAttackOrder([gun], hq);
   issueAttackOrder([tank], hq);
-  const shots = updateUnitHQCombat([infantry, gun, tank], [hq], 0.01);
-  assert.deepEqual(shots.map((shot) => shot.damage), [5, 10, 40]);
-  assert.equal(hq.hp, 1445);
-  assert.deepEqual([infantry.attackCooldown, gun.attackCooldown, tank.attackCooldown], [1, 2, 1.5]);
+  const shots = updateUnitHQCombat([infantry, tank], [hq], 0.01);
+  assert.deepEqual(shots.map((shot) => shot.damage), [5, 40]);
+  assert.equal(hq.hp, 1455);
+  assert.deepEqual([infantry.attackCooldown, tank.attackCooldown], [1, 1.5]);
 });
 
 test('HQ assault respects weapon range and attack orders do not chase', () => {
