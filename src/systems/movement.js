@@ -76,6 +76,7 @@ export const MOVEMENT_RULES = Object.freeze({
  * occupies its next waypoint. It never calculates an alternate route.
  */
 export function updateUnitMovement(unit, deltaSeconds, allUnits = [unit]) {
+  unit.blockedThisFrame = false;
   if (!unit.moving || unit.path.length === 0 || deltaSeconds <= 0) {
     if (!unit.moving || unit.path.length === 0) {
       unit.blockedSeconds = 0;
@@ -106,6 +107,7 @@ export function updateUnitMovement(unit, deltaSeconds, allUnits = [unit]) {
     );
 
     if (blockedByUnit) {
+      unit.blockedThisFrame = true;
       unit.blockedSeconds = (unit.blockedSeconds ?? 0) + deltaSeconds;
       unit.blocked = unit.blockedSeconds >= MOVEMENT_RULES.blockedWarningSeconds;
       return;
@@ -138,6 +140,7 @@ export function resolveUnitSpacing(units, minimumDistance = 0.58) {
     for (let j = i + 1; j < units.length; j += 1) {
       const a = units[i];
       const b = units[j];
+      if (a.blockedThisFrame || b.blockedThisFrame) continue;
       let dx = b.x - a.x;
       let dy = b.y - a.y;
       let distance = Math.hypot(dx, dy);
