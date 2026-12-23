@@ -4,6 +4,16 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ## Current checkpoint — 2026-12-23
 
+### Latest milestone: reinforcement queue and protected spawning
+- Added player/AI-side purchase queues with proposed prices (infantry 10, gun 16, tank 24) and prep times (8/13/20 seconds).
+- All queued preparation timers count down simultaneously.
+- Player can tap an individual queue item to cancel it before spawn and receive a full refund.
+- Ready units spawn in multiple valid positions near their own HQ; blocked queues wait and retry.
+- Spawn slot checks avoid rocks, cover, HQ tiles and occupied positions; enemy proximity alone does not block a free slot.
+- Spawned units receive five seconds of invulnerability, can move, and cannot deal or receive damage while protected.
+- Added simple mobile purchase controls and queue labels to the battle HUD.
+- AI purchasing/decision-making and the pre-match starting army selection screen remain unimplemented.
+
 ### Latest milestone: Supply economy foundation
 - Added per-team Supply balances, starting at the proposed 30 reserve.
 - Added proposed passive income of 3 Supply/minute and objective income of 2.5 Supply/minute per owned uncontested objective.
@@ -62,7 +72,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Added combat tests. CI initially exposed incorrect test assumptions; those were corrected, and the latest run passed.
 
 ### Immediate next task
-Implement reinforcement purchasing, simultaneous prep timers, cancellation/refunds and protected HQ-area spawning. The pre-match 70-Supply army selection screen and AI mirrored starting composition can follow. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values because the user has not explicitly approved them. Keep proposed economy values labelled untested.
+Implement the pre-match 70-Supply army selection screen and AI mirroring of the player's exact starting composition. Then implement Easy/Normal AI decisions and strategic orders. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values because the user has not explicitly approved them. Keep proposed economy values, prices and prep times labelled untested.
 
 ### Continuity instructions
 - User is new to RTS/game development; explain technical trade-offs in plain language and take responsibility for implementation details.
