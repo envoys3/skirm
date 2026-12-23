@@ -90,13 +90,18 @@ This document is the durable design source of truth for SKIRM V2. Update it when
 - Soft counter triangle: infantry counters guns; guns counter tanks; tanks counter infantry.
 - Infantry and tanks stop to fire.
 - Guns require two seconds to deploy and two seconds to pack up; guns must be stationary to fire.
-- HQ defence proposed stats (not implemented/balance-tested): 1500 HP, range 5 tiles, one nearest target, 1.5-second interval; damage per shot infantry 12, gun 8, tank 4. Both HQs identical.
+- Each HQ has 1500 HP, a 5-tile defensive range, a 1.5-second firing interval and automatically targets the nearest eligible enemy.
+- HQ defensive damage per shot: infantry 12, gun 8, tank 4.
+- Explicit unit-to-HQ assault damage (approved first prototype values): infantry 5 every 1 second; gun 10 every 2 seconds; tank 40 every 1.5 seconds. These values still require live-match balance testing.
+- Units explicitly ordered to attack an HQ automatically approach a reachable position within their own weapon range, stop there and fire. They do not path onto HQ tiles.
 
 ## Unit autonomy and orders
 
 - Bounded target acquisition; no endless pursuit.
-- Attack order: designated target is prioritised when in range; otherwise unit holds position and may engage local enemies within range. No chasing a distant designated target.
+- Attack order: the explicitly designated enemy is prioritised while eligible. If it is destroyed, the unit automatically engages the nearest remaining eligible enemy within acquisition range. Attack orders do not chase a distant unit target.
 - Movement order: unit advances toward destination, engages enemies that enter weapon range, then resumes its destination when the engagement ends.
+- Units on an HQ assault order still defend themselves against nearby enemy units, then resume their HQ approach after the engagement.
+- Congestion: preserve the original route/formation. If another unit blocks the next movement step, wait; do not calculate a detour or alternate route. Resume the same route when clear. After 2 seconds blocked, show a small BLOCKED indicator above that unit.
 - A unit does not pursue enemies indefinitely.
 - New player commands override autonomy. A new movement order immediately disengages from current combat and replaces the old order.
 - Tanks stop to fight enemies they encounter, then resume their movement order.
@@ -114,11 +119,15 @@ This document is the durable design source of truth for SKIRM V2. Update it when
 
 ## HQ defence and AI
 
-- HQ has its own defensive weapon (initial stats above are proposed).
-- AI's strategic goal is to destroy the enemy HQ, not blindly rush.
-- AI may contest objectives and use alternate routes when that improves its odds.
-- AI maintains strategic intent and interrupts only for an immediate threat to its own HQ; it sends only the forces needed and reassesses after the threat.
-- Difficulty targets initially Easy and Normal only, with no cheats. Hard is postponed.
+- HQs have the defensive weapon described above.
+- The first release has one opponent difficulty: Normal only. No Easy or Hard selector is shown.
+- Normal AI is opportunistic: it seeks worthwhile HQ assault openings while continuing to contest objectives and defend its own HQ.
+- It commits only the minimum force it judges necessary for a viable assault; the rest of its army continues other tasks.
+- If an assault becomes unviable, it withdraws rather than feeding units into the defence. Retreating units continue toward their regroup point and may return fire against nearby threats under normal combat rules; they do not deliberately kite or chase.
+- Regroup at the nearest safe friendly objective or defensive position. If that point becomes unsafe, reassess and redirect to another safe position. If none is available, fall back toward the friendly HQ as a last resort.
+- Regrouped units wait until sufficient strength is assembled before another assault is attempted.
+- Normal AI adapts future assault composition based on repeated evidence about which enemy unit types caused losses. This is deterministic rule-based behaviour, not machine learning.
+- AI continues to contest objectives and responds to immediate threats near its own HQ; it must not blindly abandon the battlefield to rush the enemy HQ.
 
 ## Controls and camera
 
