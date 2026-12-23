@@ -91,7 +91,7 @@ export function updateUnitHQCombat(units, hqs, deltaSeconds) {
   const shots = [];
 
   for (const unit of units) {
-    if (!unit.alive || unit.spawnProtected || unit.order?.type !== 'attack' ||
+    if (!unit.alive || unit.spawnProtected || unit.combatTargetId || unit.order?.type !== 'attack' ||
         unit.order.targetKind !== 'hq') continue;
 
     const target = hqs.find((hq) => hq.id === unit.order.targetId && hq.alive && hq.team !== unit.team);
