@@ -6,6 +6,7 @@ import { applyAnchoredZoom, applyPinchPan, calculateZoomLevels } from '../system
 import { issueAttackOrder } from '../systems/orders.js';
 import { updateCombat } from '../systems/combat.js';
 import { createHQ, getMatchResult, getTimeoutResult, updateHQCombat } from '../systems/hq.js';
+import { createObjectives, updateObjectives } from '../systems/objectives.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -34,6 +35,7 @@ export default class BattleScene extends Phaser.Scene {
     this.selectionGraphics = this.add.graphics().setDepth(30);
     this.healthGraphics = this.add.graphics().setDepth(16);
     this.combatEffectsGraphics = this.add.graphics().setDepth(18);
+    this.objectiveGraphics = this.add.graphics().setDepth(8);
     this.combatEffects = [];
     this.drawMap();
     this.hqs = [
@@ -42,6 +44,8 @@ export default class BattleScene extends Phaser.Scene {
     ];
     this.matchResult = null;
     this.matchTimeRemaining = 300;
+    this.objectives = createObjectives();
+    this.createObjectiveLabels();
     this.createDemoUnits();
     this.input.on('pointerdown', (pointer) => this.handlePointerDown(pointer));
     this.input.on('pointerup', (pointer) => this.handlePointerUp(pointer));
@@ -60,10 +64,13 @@ export default class BattleScene extends Phaser.Scene {
     resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
     const hqShots = updateHQCombat(this.hqs, this.units, dt);
+    const objectiveEvents = updateObjectives(this.objectives, this.units, dt);
     for (const shot of [...shots, ...hqShots]) this.addCombatEffect(shot);
     this.matchResult = getMatchResult(this.hqs);
     if (!this.matchResult && this.matchTimeRemaining <= 0) this.matchResult = getTimeoutResult(this.hqs);
     this.updateTimerText();
+    this.drawObjectiveIndicators();
+    this.updateObjectiveText();
     if (this.matchResult) {
       const message = this.matchResult === 'draw' ? 'DRAW · BOTH HQs DESTROYED'
         : this.matchResult === 'player' ? 'VICTORY · ENEMY HQ DESTROYED'
@@ -160,6 +167,10 @@ export default class BattleScene extends Phaser.Scene {
       });
       return control;
     });
+    this.objectiveText = this.add.text(16, 72, 'OBJECTIVES 0/3', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: '#ffffff',
+      backgroundColor: '#101820', padding: { x: 8, y: 5 }
+    }).setScrollFactor(0).setDepth(100);
     this.timerText = this.add.text(this.cameras.main.width / 2, 16, '05:00', {
       fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: 'bold',
       color: '#ffffff', backgroundColor: '#101820', padding: { x: 9, y: 6 }
@@ -167,6 +178,47 @@ export default class BattleScene extends Phaser.Scene {
     this.updateTimerText();
     this.layoutZoomControls();
     this.updateZoomControlStyles();
+  }
+
+  createObjectiveLabels() {
+    this.objectives.forEach((objective, index) => {
+      this.add.text(objective.x * TILE_SIZE, objective.y * TILE_SIZE, `O${index + 1}`, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '12px', fontStyle: 'bold',
+        color: '#18231d', backgroundColor: '#d6b54c', padding: { x: 3, y: 2 }
+      }).setOrigin(0.5).setDepth(7);
+    });
+    this.drawObjectiveIndicators();
+  }
+
+  updateObjectiveText() {
+    if (!this.objectiveText) return;
+    const owned = this.objectives.filter((objective) => objective.owner === 'player').length;
+    this.objectiveText.setText(`OBJECTIVES ${owned}/3`);
+  }
+
+  drawObjectiveIndicators() {
+    if (!this.objectives) return;
+    this.objectiveGraphics.clear();
+    for (const objective of this.objectives) {
+      const x = objective.x * TILE_SIZE;
+      const y = objective.y * TILE_SIZE;
+      const ringColor = objective.contested ? 0xffffff
+        : objective.owner === 'player' ? COLORS.player
+        : objective.owner === 'enemy' ? COLORS.enemy : COLORS.objective;
+      this.objectiveGraphics.lineStyle(3, ringColor, 0.95);
+      this.objectiveGraphics.strokeCircle(x, y, 2 * TILE_SIZE);
+      if (objective.captureProgress > 0) {
+        const width = 48;
+        this.objectiveGraphics.fillStyle(0x101820, 0.95);
+        this.objectiveGraphics.fillRect(x - width / 2, y + 22, width, 6);
+        this.objectiveGraphics.fillStyle(objective.captureTeam === 'player' ? COLORS.player : COLORS.enemy, 1);
+        this.objectiveGraphics.fillRect(x - width / 2, y + 22, width * objective.captureProgress / 10, 6);
+      }
+      if (objective.contested) {
+        this.objectiveGraphics.fillStyle(0xffffff, 0.9);
+        this.objectiveGraphics.fillCircle(x, y - 23, 4);
+      }
+    }
   }
 
   updateTimerText() {
