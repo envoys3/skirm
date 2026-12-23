@@ -72,6 +72,8 @@ export default class BattleScene extends Phaser.Scene {
     this.createHud();
     this.createReinforcementControls();
     this.createOverlayControls();
+    this.createRegroupControl();
+    this.configureHudCamera();
   }
 
   update(_time, delta) {
@@ -187,6 +189,7 @@ export default class BattleScene extends Phaser.Scene {
       fontFamily: 'system-ui, sans-serif', fontSize: '8px', fontStyle: 'bold',
       color: '#17212a', backgroundColor: '#f0c45c', padding: { x: 3, y: 2 }
     }).setOrigin(0.5).setDepth(40).setVisible(false);
+    if (this.uiCamera) this.uiCamera.ignore([unit.sprite, unit.selectionRing, unit.blockedLabel]);
     return unit;
   }
 
@@ -421,6 +424,7 @@ export default class BattleScene extends Phaser.Scene {
         fontFamily: 'system-ui, sans-serif', fontSize: '11px',
         color: '#ffffff', backgroundColor: '#46525b', padding: { x: 6, y: 4 }
       }).setScrollFactor(0).setDepth(110).setInteractive();
+      this.cameras.main.ignore(control);
       control.on('pointerdown', (pointer) => {
         pointer.event?.stopPropagation?.();
         if (cancelReinforcement(this.reinforcements, this.supplies, 'player', item.id)) {
@@ -487,14 +491,16 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   layoutZoomControls() {
-    const width = this.cameras.main.width;
-    const height = this.cameras.main.height;
+    const viewport = this.uiCamera ?? this.cameras.main;
+    const width = viewport.width;
+    const height = viewport.height;
     this.zoomControls.forEach((control, index) => {
       control.setPosition(width - 16 - index * 54, 16);
     });
     this.timerText?.setPosition(width / 2, 16);
     this.menuButton?.setPosition(16, 16);
     this.titleText?.setPosition(78, 16);
+    this.regroupButton?.setPosition(16, 126);
     this.layoutOverlayControls?.();
 
     const dockHeight = 70;
@@ -512,6 +518,47 @@ export default class BattleScene extends Phaser.Scene {
     });
   }
 
+  createRegroupControl() {
+    this.regroupButton = this.add.text(16, 126, 'REGROUP AT HQ', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '11px', fontStyle: 'bold',
+      color: '#ffffff', backgroundColor: '#315c49', padding: { x: 10, y: 8 }
+    }).setScrollFactor(0).setDepth(120).setInteractive({ useHandCursor: true });
+    this.regroupButton.on('pointerdown', (pointer) => {
+      pointer.event?.stopPropagation?.();
+      this.regroupAtHQ();
+    });
+  }
+
+  regroupAtHQ() {
+    const survivors = this.units.filter((unit) => unit.team === 'player' && unit.alive);
+    if (!survivors.length) {
+      this.statusText.setText('No surviving units to regroup. Queue reinforcements to rebuild.');
+      return;
+    }
+    this.setSelection(survivors);
+    const issued = issueGroupMoveOrder(survivors, 9, 20);
+    this.statusText.setText(`Regroup order sent to ${issued}/${survivors.length} units near HQ.`);
+  }
+
+  configureHudCamera() {
+    this.uiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height);
+    this.uiCamera.setScroll(0, 0);
+    this.uiCamera.setZoom(1);
+    const hudObjects = [
+      this.titleText, this.menuButton, this.statusText, this.objectiveText,
+      this.supplyText, this.timerText, ...this.zoomControls,
+      this.purchaseDock, this.reinforcementHint, ...this.purchaseButtons,
+      ...this.queueControls, this.overlayBackdrop, this.overlayPanel,
+      this.overlayTitle, this.overlaySubtitle, this.overlayPrimaryButton,
+      this.overlaySecondaryButton, this.regroupButton
+    ].filter(Boolean);
+    const hudSet = new Set(hudObjects);
+    const worldObjects = this.children.list.filter((child) => !hudSet.has(child));
+    this.cameras.main.ignore(hudObjects);
+    this.uiCamera.ignore(worldObjects);
+    this.layoutZoomControls();
+  }
+
   updateZoomControlStyles() {
     this.zoomControls.forEach((control, index) => control.setStyle({
       backgroundColor: index === this.zoomLevel ? '#8a6b24' : '#263746',
@@ -522,7 +569,8 @@ export default class BattleScene extends Phaser.Scene {
   isOverHud(x, y) {
     const controls = [
       ...this.zoomControls,
-      this.menuButton,
+      this.menuButton, this.regroupButton, this.titleText, this.statusText,
+      this.objectiveText, this.supplyText, this.timerText,
       ...(this.purchaseButtons ?? []),
       ...(this.queueControls ?? [])
     ];
@@ -785,6 +833,10 @@ export default class BattleScene extends Phaser.Scene {
     this.zoomLevels = calculateZoomLevels(camera.width, camera.height, mapWidth, mapHeight);
     camera.setZoom(this.zoomLevels[this.zoomLevel] || this.zoomLevels[0]);
     if (centerMap) camera.centerOn(mapWidth / 2, mapHeight / 2);
+    if (this.uiCamera) {
+      this.uiCamera.setViewport(0, 0, this.scale.width, this.scale.height);
+      this.uiCamera.setScroll(0, 0).setZoom(1);
+    }
     this.layoutZoomControls();
     this.updateZoomControlStyles();
   }
