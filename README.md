@@ -43,6 +43,7 @@ The V2 prototype now includes:
 - Live health bars, brief firing tracers and impact flashes
 - HQ health pools and automatic defensive weapons
 - HQs target the nearest enemy in range, with type-based damage
+- Five-minute match clock; at timeout, higher remaining HQ health percentage wins, equal percentages draw
 - Immediate victory/defeat when an HQ is destroyed
 - Autonomous engagement of enemies inside weapon range, with movement orders resuming after combat
 - Gun deployment and pack-up delays (2 seconds each)
