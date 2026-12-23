@@ -31,6 +31,8 @@ export function issueMoveOrder(unit, goalX, goalY) {
 
   unit.path = path.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
   unit.moving = true;
+  unit.blockedSeconds = 0;
+  unit.blocked = false;
   unit.order = { type: 'move', destination: { x: goalX, y: goalY } };
   return true;
 }
