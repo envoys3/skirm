@@ -4,6 +4,18 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ## Current checkpoint — 2026-12-23
 
+### Latest milestone: pre-match army selection
+- Added a portrait-first army selection screen before the battle scene.
+- Player selects any mix of infantry (10), guns (16) and tanks (24) within a 70 Supply starting budget; any type may be zero and unused budget is discarded.
+- Starting composition is validated by a pure system module and cannot exceed the budget.
+- The AI receives an exact copy of the player's starting composition.
+- Starting deployment uses a simple type-aware formation: infantry toward the front, guns behind, tanks spread across the approaches; enemy positions mirror the player's positions across the map.
+- Battle reserve remains 30 Supply per side; the separate 70 Supply selection budget is not carried into the match.
+- A match requires at least one starting unit to deploy.
+- Automated tests cover budget limits, zero-count unit types, mirroring and unique formation positions.
+- Selection UI and battle runtime have not yet been checked in a running browser or on a physical iPhone.
+
+
 ### Latest milestone: reinforcement queue and protected spawning
 - Added player/AI-side purchase queues with proposed prices (infantry 10, gun 16, tank 24) and prep times (8/13/20 seconds).
 - All queued preparation timers count down simultaneously.
@@ -72,7 +84,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Added combat tests. CI initially exposed incorrect test assumptions; those were corrected, and the latest run passed.
 
 ### Immediate next task
-Implement the pre-match 70-Supply army selection screen and AI mirroring of the player's exact starting composition. Then implement Easy/Normal AI decisions and strategic orders. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values because the user has not explicitly approved them. Keep proposed economy values, prices and prep times labelled untested.
+Implement Easy/Normal AI reinforcement decisions and strategic orders. Then verify the selection-to-battle flow in a running browser and review the portrait layout on an iPhone. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values because the user has not explicitly approved them. Keep proposed economy values, prices and prep times labelled untested.
 
 ### Continuity instructions
 - User is new to RTS/game development; explain technical trade-offs in plain language and take responsibility for implementation details.

@@ -10,6 +10,7 @@ import { createObjectives, updateObjectives } from '../systems/objectives.js';
 import { awardKillReward, createSupplyState, updateSupply } from '../systems/supply.js';
 import { cancelReinforcement, createReinforcementState, purchaseReinforcement, updateReinforcements } from '../systems/reinforcements.js';
 import { updateSpawnProtection } from '../units/unit.js';
+import { createStartingArmy, mirrorComposition } from '../systems/armySelection.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -30,6 +31,10 @@ export default class BattleScene extends Phaser.Scene {
     this.zoomLevel = 0;
     this.zoomLevels = [0.5, 1, 1.5];
     this.zoomControls = [];
+  }
+
+  init(data) {
+    this.startingComposition = mirrorComposition(data?.startingComposition ?? { infantry: 2, gun: 1, tank: 1 });
   }
 
   create() {
@@ -133,16 +138,12 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   createDemoUnits() {
-    const friendlyStarts = [
-      [6, 20], [7, 21], [8, 20], [9, 21], [10, 20], [11, 21]
+    const playerArmy = createStartingArmy(this.startingComposition, 'player');
+    const enemyArmy = createStartingArmy(this.startingComposition, 'enemy');
+    this.units = [
+      ...playerArmy.map((unit) => this.makeUnit({ ...unit, color: COLORS.player })),
+      ...enemyArmy.map((unit) => this.makeUnit({ ...unit, color: COLORS.enemy }))
     ];
-    const types = ['infantry', 'infantry', 'gun', 'tank', 'infantry', 'infantry'];
-    this.units = friendlyStarts.map(([x, y], index) =>
-      this.makeUnit({ id: `player-${index + 1}`, team: 'player', tileX: x, tileY: y, type: types[index], color: COLORS.player })
-    );
-    this.units.push(this.makeUnit({
-      id: 'enemy-demo', team: 'enemy', tileX: 8, tileY: 18, type: 'tank', color: COLORS.enemy
-    }));
   }
 
   makeUnit({ id, team, tileX, tileY, type = 'infantry', color, spawnProtectionSeconds = 0 }) {

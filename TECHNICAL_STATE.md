@@ -23,6 +23,10 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Main source layout
 
+- `src/scenes/ArmySelectionScene.js`: pre-match composition selection UI and transition to battle.
+- `src/systems/armySelection.js`: starting budget validation, composition mirroring and symmetric starting formations.
+- `src/systems/armySelection.test.js`: starting composition and formation tests.
+
 - `src/main.js`: Phaser application bootstrap and input pointer configuration.
 - `src/style.css`: page and game UI styling.
 - `src/map/mapData.js`: tile map and map definitions.
@@ -51,6 +55,11 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Implemented and verified
 
+- Pre-match army selection scene with a 70 Supply budget; any mix of infantry/guns/tanks is allowed, including zero of a type; unspent selection budget is discarded.
+- Starting composition is validated in a pure system module; AI starting composition mirrors the player's exact counts.
+- Starting formations use infantry forward, guns behind and tanks across the approaches, with the enemy formation mirrored 180 degrees.
+- Battle starts with 30 Supply reserve per side, separate from the starting army selection budget.
+
 - Open Front 18×24 map in the prototype.
 - A* routing using PathFinding.js; each search creates a fresh grid because pathfinding mutates node state.
 - Diagonal movement with corner-cutting prevention.
@@ -77,6 +86,9 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Important implementation behavior
 
+- The initial army selection screen requires at least one unit before deployment.
+- Selection screen values use the currently proposed, unbalanced unit costs: infantry 10, gun 16, tank 24.
+
 - Unit movement speed currently defaults to 2.6 tiles/sec.
 - Scene caps frame delta to 0.05 seconds.
 - Pathfinding path excludes the start tile.
@@ -88,6 +100,10 @@ This document records the implementation state and engineering constraints. Upda
 - Phaser rendering/input is integrated in `BattleScene.js`; simulation systems should remain testable as pure modules wherever practical.
 
 ## Known limitations / not yet implemented
+
+- Easy/Normal AI reinforcement purchasing and strategic orders are not implemented.
+- Player units still cannot damage HQ; the proposed player damage values have not been approved.
+- The selection screen and battle flow have not been visually verified in a running browser or on a physical iPhone.
 
 - No full playable match loop yet.
 - No objective capture logic or Supply economy.

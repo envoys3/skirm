@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import ArmySelectionScene from './scenes/ArmySelectionScene.js';
 import BattleScene from './scenes/BattleScene.js';
 import './style.css';
 
@@ -6,7 +7,7 @@ const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#101820',
-  scene: [BattleScene],
+  scene: [ArmySelectionScene, BattleScene],
   input: { activePointers: 3 },
   scale: {
     mode: Phaser.Scale.RESIZE,
