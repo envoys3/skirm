@@ -32,6 +32,8 @@ export default class BattleScene extends Phaser.Scene {
     this.zoomLevel = 0;
     this.zoomLevels = [0.5, 1, 1.5];
     this.zoomControls = [];
+    this.purchaseDock = null;
+    this.reinforcementHint = null;
   }
 
   init(data) {
@@ -243,15 +245,23 @@ export default class BattleScene extends Phaser.Scene {
 
   createReinforcementControls() {
     const entries = [
-      { type: 'infantry', label: 'INF 10' },
-      { type: 'gun', label: 'GUN 16' },
-      { type: 'tank', label: 'TANK 24' }
+      { type: 'infantry', label: '+ INF 10' },
+      { type: 'gun', label: '+ GUN 16' },
+      { type: 'tank', label: '+ TANK 24' }
     ];
+    this.purchaseDock = this.add.rectangle(0, 0, 1, 1, 0x101820, 0.98)
+      .setOrigin(0).setStrokeStyle(1, 0x526657, 0.9)
+      .setScrollFactor(0).setDepth(104);
+    this.reinforcementHint = this.add.text(14, 0, 'REINFORCEMENTS · TAP TO QUEUE', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '10px', fontStyle: 'bold',
+      color: '#b8c5c8'
+    }).setScrollFactor(0).setDepth(110);
     this.purchaseButtons = entries.map((entry) => {
       const button = this.add.text(0, 0, entry.label, {
-        fontFamily: 'system-ui, sans-serif', fontSize: '13px', fontStyle: 'bold',
-        color: '#ffffff', backgroundColor: '#263746', padding: { x: 10, y: 8 }
-      }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(110).setInteractive();
+        fontFamily: 'system-ui, sans-serif', fontSize: '12px', fontStyle: 'bold',
+        color: '#ffffff', backgroundColor: '#315c49', padding: { x: 12, y: 11 }
+      }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(111)
+        .setInteractive({ useHandCursor: true });
       button.on('pointerdown', (pointer) => {
         pointer.event?.stopPropagation?.();
         this.purchaseUnit(entry.type);
@@ -308,6 +318,14 @@ export default class BattleScene extends Phaser.Scene {
 
   updateSupplyText() {
     if (this.supplyText) this.supplyText.setText(`SUPPLY ${Math.floor(this.supplies.player)}`);
+    const costs = { infantry: 10, gun: 16, tank: 24 };
+    this.purchaseButtons?.forEach((button, index) => {
+      const type = ['infantry', 'gun', 'tank'][index];
+      button.setStyle({
+        backgroundColor: this.supplies.player >= costs[type] ? '#315c49' : '#39444b',
+        color: '#ffffff'
+      });
+    });
   }
 
   drawObjectiveIndicators() {
@@ -344,15 +362,25 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   layoutZoomControls() {
+    const width = this.cameras.main.width;
+    const height = this.cameras.main.height;
     this.zoomControls.forEach((control, index) => {
-      control.setPosition(this.cameras.main.width - 16 - index * 54, 16);
+      control.setPosition(width - 16 - index * 54, 16);
     });
-    this.timerText?.setPosition(this.cameras.main.width / 2, 16);
+    this.timerText?.setPosition(width / 2, 16);
+
+    const dockHeight = 70;
+    this.purchaseDock?.setPosition(0, height - dockHeight).setSize(width, dockHeight);
+    this.reinforcementHint?.setPosition(14, height - dockHeight + 7);
     this.purchaseButtons?.forEach((button, index) => {
-      button.setPosition(this.cameras.main.width * (0.2 + index * 0.3), this.cameras.main.height - 12);
+      button.setPosition(width * (index + 0.5) / 3, height - 9);
     });
+
+    const queueColumns = Math.max(1, Math.floor((width - 32) / 82));
     this.queueControls?.forEach((control, index) => {
-      control.setPosition(16 + (index % 4) * 86, this.cameras.main.height - 62 - Math.floor(index / 4) * 20);
+      const column = index % queueColumns;
+      const row = Math.floor(index / queueColumns);
+      control.setPosition(16 + column * 82, height - dockHeight - 21 - row * 20);
     });
   }
 
@@ -364,8 +392,13 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   isOverHud(x, y) {
-    return [...this.zoomControls, ...(this.purchaseButtons ?? []), ...(this.queueControls ?? [])]
-      .some((control) => control.getBounds().contains(x, y));
+    const controls = [
+      ...this.zoomControls,
+      ...(this.purchaseButtons ?? []),
+      ...(this.queueControls ?? [])
+    ];
+    return this.purchaseDock?.getBounds().contains(x, y) ||
+      controls.some((control) => control.getBounds().contains(x, y));
   }
 
   getGestureSnapshot() {
