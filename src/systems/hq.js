@@ -1,4 +1,6 @@
 import { UNIT_STATS } from '../units/unit.js';
+import { findTilePath } from './pathfinding.js';
+import { MAP_DATA, MAP_HEIGHT, MAP_WIDTH, TERRAIN } from '../map/mapData.js';
 
 export const HQ_RULES = Object.freeze({
   maxHp: 1500,
@@ -60,10 +62,29 @@ export function getTimeoutResult(hqs) {
 }
 
 
+function findHQApproachPath(unit, hq) {
+  const candidates = [];
+  for (let y = 0; y < MAP_HEIGHT; y += 1) {
+    for (let x = 0; x < MAP_WIDTH; x += 1) {
+      if (MAP_DATA[y][x] === TERRAIN.ROCK || MAP_DATA[y][x] === TERRAIN.HQ) continue;
+      const distance = Math.hypot(x + 0.5 - hq.x, y + 0.5 - hq.y);
+      if (distance <= UNIT_STATS[unit.type].range) candidates.push({ x, y, distance });
+    }
+  }
+
+  let bestPath = null;
+  for (const candidate of candidates.sort((a, b) => a.distance - b.distance)) {
+    const path = findTilePath(Math.floor(unit.x), Math.floor(unit.y), candidate.x, candidate.y);
+    if (!path.length && (Math.floor(unit.x) !== candidate.x || Math.floor(unit.y) !== candidate.y)) continue;
+    if (!bestPath || path.length < bestPath.length) bestPath = path;
+    if (bestPath.length === 0) break;
+  }
+  return bestPath;
+}
+
 /**
- * Units only assault an HQ when it is their explicitly designated attack target.
- * Attack orders hold position: units outside their weapon range do not chase.
- * Guns retain their existing two-second deployment requirement.
+ * Explicit HQ attack orders automatically approach the nearest reachable
+ * firing position, then stop and attack. They never path onto HQ tiles.
  */
 export function updateUnitHQCombat(units, hqs, deltaSeconds) {
   if (deltaSeconds <= 0) return [];
@@ -76,9 +97,28 @@ export function updateUnitHQCombat(units, hqs, deltaSeconds) {
     const target = hqs.find((hq) => hq.id === unit.order.targetId && hq.alive && hq.team !== unit.team);
     if (!target) {
       unit.order = null;
+      unit.moving = false;
+      unit.path = [];
+      unit.hqApproachTargetId = null;
       continue;
     }
-    if (Math.hypot(unit.x - target.x, unit.y - target.y) > UNIT_STATS[unit.type].range) continue;
+
+    const inRange = Math.hypot(unit.x - target.x, unit.y - target.y) <= UNIT_STATS[unit.type].range;
+    if (!inRange) {
+      if (unit.hqApproachTargetId !== target.id || (!unit.moving && unit.path.length === 0)) {
+        const path = findHQApproachPath(unit, target);
+        if (path) {
+          unit.path = path.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
+          unit.moving = unit.path.length > 0;
+          unit.hqApproachTargetId = target.id;
+        }
+      }
+      continue;
+    }
+
+    unit.moving = false;
+    unit.path = [];
+    unit.hqApproachTargetId = target.id;
 
     if (unit.type === 'gun' && unit.deploymentState !== 'deployed') {
       if (unit.deploymentState !== 'deploying') {
