@@ -16,10 +16,10 @@ jobs:
   build-and-publish-preview:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out V1 site source (main)
+      - name: Check out the existing GitHub Pages source (snapshot/v1.0)
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: snapshot/v1.0
           path: site
 
       - name: Check out V2 source
@@ -50,7 +50,7 @@ jobs:
           mkdir -p site/v2-preview
           cp -R source/dist/. site/v2-preview/
 
-      - name: Commit preview files to main
+      - name: Commit preview files alongside the untouched V1 site
         working-directory: site
         run: |
           git config user.name "github-actions[bot]"
@@ -60,5 +60,5 @@ jobs:
             echo "Preview is already up to date."
             exit 0
           fi
-          git commit -m "Deploy V2 preview"
-          git push origin HEAD:main
+          git commit -m "Deploy V2 preview alongside V1"
+          git push origin HEAD:snapshot/v1.0
