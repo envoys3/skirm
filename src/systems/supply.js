@@ -3,6 +3,7 @@ import { isObjectiveIncomeActive } from './objectives.js';
 export const SUPPLY_RULES = Object.freeze({
   startingReserve: 30,
   passivePerMinute: 3,
+  zeroUnitComebackPerMinute: 10,
   objectivePerMinute: 2.5,
   unitCosts: Object.freeze({ infantry: 10, gun: 16, tank: 24 }),
   killRewardRate: 0.3
@@ -18,7 +19,9 @@ export function updateSupply(supplies, objectives, units, deltaSeconds) {
     const ownedObjectives = objectives.filter((objective) =>
       objective.owner === team && isObjectiveIncomeActive(objective, units)
     ).length;
-    const perSecond = (SUPPLY_RULES.passivePerMinute +
+    const hasLivingUnits = units.some((unit) => unit.team === team && unit.alive);
+    const comebackIncome = hasLivingUnits ? 0 : SUPPLY_RULES.zeroUnitComebackPerMinute;
+    const perSecond = (SUPPLY_RULES.passivePerMinute + comebackIncome +
       ownedObjectives * SUPPLY_RULES.objectivePerMinute) / 60;
     supplies[team] += perSecond * deltaSeconds;
   }
