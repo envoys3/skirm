@@ -72,7 +72,11 @@ export function updateUnitHQCombat(units, hqs, deltaSeconds) {
         unit.order.targetKind !== 'hq') continue;
 
     const target = hqs.find((hq) => hq.id === unit.order.targetId && hq.alive && hq.team !== unit.team);
-    if (!target || Math.hypot(unit.x - target.x, unit.y - target.y) > UNIT_STATS[unit.type].range) continue;
+    if (!target) {
+      unit.order = null;
+      continue;
+    }
+    if (Math.hypot(unit.x - target.x, unit.y - target.y) > UNIT_STATS[unit.type].range) continue;
 
     if (unit.type === 'gun' && unit.deploymentState !== 'deployed') {
       if (unit.deploymentState !== 'deploying') {

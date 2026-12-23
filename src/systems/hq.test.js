@@ -64,7 +64,7 @@ test('HQ weapons cannot damage spawn-protected reinforcements', () => {
 
 test('player units deal the approved prototype damage to an explicitly designated enemy HQ', () => {
   const hq = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
-  const infantry = createUnit({ id: 'inf', team: 'player', tileX: 9, tileY: 3, type: 'infantry' });
+  const infantry = createUnit({ id: 'inf', team: 'player', tileX: 9, tileY: 2, type: 'infantry' });
   const gun = createUnit({ id: 'gun', team: 'player', tileX: 9, tileY: 5, type: 'gun' });
   const tank = createUnit({ id: 'tank', team: 'player', tileX: 9, tileY: 3, type: 'tank' });
   issueAttackOrder([infantry], hq);
