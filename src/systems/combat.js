@@ -48,7 +48,7 @@ export function updateCombat(units, deltaSeconds) {
   const shots = [];
 
   for (const unit of units) {
-    if (!unit.alive || unit.spawnProtected || unit.order?.targetKind === 'hq') continue;
+    if (!unit.alive || unit.spawnProtected) continue;
 
     const target = chooseTarget(unit, units);
     if (!target) {
@@ -79,7 +79,7 @@ export function updateCombat(units, deltaSeconds) {
     unit.combatTargetId = target.id;
     if (unit.moving) {
       unit.moving = false;
-      unit.resumeMovementAfterCombat = unit.order?.type === 'move' && unit.path.length > 0;
+      unit.resumeMovementAfterCombat = (unit.order?.type === 'move' || unit.order?.targetKind === 'hq') && unit.path.length > 0;
     }
 
     if (unit.type === 'gun' && unit.deploymentState !== 'deployed') {
