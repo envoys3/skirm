@@ -5,7 +5,7 @@ import { issueGroupMoveOrder, resolveUnitSpacing, updateUnitMovement } from '../
 import { applyAnchoredZoom, applyPinchPan, calculateZoomLevels } from '../systems/cameraControls.js';
 import { issueAttackOrder } from '../systems/orders.js';
 import { updateCombat } from '../systems/combat.js';
-import { createHQ, getMatchResult, getTimeoutResult, updateHQCombat } from '../systems/hq.js';
+import { createHQ, getMatchResult, getTimeoutResult, updateHQCombat, updateUnitHQCombat } from '../systems/hq.js';
 import { createObjectives, updateObjectives } from '../systems/objectives.js';
 import { awardKillReward, createSupplyState, updateSupply } from '../systems/supply.js';
 import { cancelReinforcement, createReinforcementState, purchaseReinforcement, updateReinforcements } from '../systems/reinforcements.js';
@@ -88,9 +88,10 @@ export default class BattleScene extends Phaser.Scene {
     for (const unit of this.units) updateUnitMovement(unit, dt);
     resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
+    const unitHQShots = updateUnitHQCombat(this.units, this.hqs, dt);
     const hqShots = updateHQCombat(this.hqs, this.units, dt);
     updateObjectives(this.objectives, this.units, dt);
-    const allShots = [...shots, ...hqShots];
+    const allShots = [...shots, ...unitHQShots, ...hqShots];
     for (const shot of allShots) {
       if (shot.killed) {
         const target = this.units.find((unit) => unit.id === shot.targetId);
@@ -428,7 +429,7 @@ export default class BattleScene extends Phaser.Scene {
       const startUnit = this.findUnitAtWorld(start.worldX, start.worldY, 'player');
       if (startUnit) {
         if (!this.selectedUnits.includes(startUnit)) this.setSelection([startUnit]);
-        const target = this.findUnitAtWorld(end.x, end.y, 'enemy');
+        const target = this.findUnitAtWorld(end.x, end.y, 'enemy') ?? this.findHQAtWorld(end.x, end.y, 'enemy');
         if (target) {
           const issued = issueAttackOrder(this.selectedUnits, target);
           this.drawOrderIndicators();
@@ -465,6 +466,11 @@ export default class BattleScene extends Phaser.Scene {
     this.orderGraphics.clear();
     this.drawSelectedPaths();
     this.statusText.setText(`Move order sent to ${issued}/${this.selectedUnits.length} selected units.`);
+  }
+
+  findHQAtWorld(worldX, worldY, team) {
+    return this.hqs.find((hq) => hq.team === team && hq.alive &&
+      Math.hypot(hq.x * TILE_SIZE - worldX, hq.y * TILE_SIZE - worldY) <= TILE_SIZE * 1.35);
   }
 
   findUnitAtWorld(worldX, worldY, team) {
@@ -536,7 +542,8 @@ export default class BattleScene extends Phaser.Scene {
     this.orderGraphics.clear();
     for (const unit of this.selectedUnits) {
       if (unit.order?.type !== 'attack') continue;
-      const target = this.units.find((candidate) => candidate.id === unit.order.targetId);
+      const target = this.units.find((candidate) => candidate.id === unit.order.targetId) ??
+        this.hqs.find((candidate) => candidate.id === unit.order.targetId);
       if (!target) continue;
       const sx = unit.x * TILE_SIZE;
       const sy = unit.y * TILE_SIZE;

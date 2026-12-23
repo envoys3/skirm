@@ -110,3 +110,18 @@ test('AI does not purchase units when it cannot afford the cheapest option', () 
   assert.equal(supplies.enemy, 5);
   assert.equal(reinforcements.queues.enemy.length, 0);
 });
+
+
+test('AI units explicitly attack the player HQ when it enters their weapon range', () => {
+  const state = createAIState('easy');
+  const tank = unit('e-tank', 'enemy', 'tank', 8, 20);
+  const playerHQ = createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 });
+  const enemyHQ = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
+  updateAI(state, {
+    units: [tank], objectives: createObjectives(), supplies: createSupplyState(0),
+    hqs: [enemyHQ, playerHQ], reinforcements: createReinforcementState()
+  }, 0.05);
+  assert.equal(tank.order?.type, 'attack');
+  assert.equal(tank.order?.targetKind, 'hq');
+  assert.equal(tank.order?.targetId, 'player-hq');
+});

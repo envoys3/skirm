@@ -159,6 +159,14 @@ export function updateAI(state, { units, objectives, supplies, hqs, reinforcemen
 
   for (const unit of enemyUnits) {
     if (defenders.has(unit.id) || unit.combatTargetId) continue;
+    const playerHQ = hqs.find((hq) => hq.team === 'player' && hq.alive);
+    if (playerHQ && distance(unit, playerHQ) <= UNIT_STATS[unit.type].range) {
+      if (unit.order?.type !== 'attack' || unit.order.targetId !== playerHQ.id) {
+        issueAttackOrder([unit], playerHQ);
+        ordersIssued += 1;
+      }
+      continue;
+    }
     const objective = chooseObjective(state, unit, objectives, units, assignmentCounts);
     if (!objective) continue;
     assignmentCounts.set(objective.id, (assignmentCounts.get(objective.id) ?? 0) + 1);
