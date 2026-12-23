@@ -143,3 +143,13 @@ test('a unit waits on its original route when another unit blocks its next waypo
   assert.equal(mover.blocked, false);
   assert.ok(mover.x > 4.5);
 });
+
+
+test('class-specific speeds are applied to newly created logical units', () => {
+  const infantry = createUnit({ id: 'speed-infantry', team: 'player', tileX: 1, tileY: 1, type: 'infantry' });
+  const gun = createUnit({ id: 'speed-gun', team: 'player', tileX: 2, tileY: 1, type: 'gun' });
+  const tank = createUnit({ id: 'speed-tank', team: 'player', tileX: 3, tileY: 1, type: 'tank' });
+  assert.ok(infantry.speed < 2.6);
+  assert.ok(infantry.speed > gun.speed);
+  assert.ok(gun.speed > tank.speed);
+});
