@@ -5,7 +5,7 @@ import { issueGroupMoveOrder, resolveUnitSpacing, updateUnitMovement } from '../
 import { applyAnchoredZoom, applyPinchPan, calculateZoomLevels } from '../systems/cameraControls.js';
 import { issueAttackOrder } from '../systems/orders.js';
 import { updateCombat } from '../systems/combat.js';
-import { createHQ, getMatchResult, updateHQCombat } from '../systems/hq.js';
+import { createHQ, getMatchResult, getTimeoutResult, updateHQCombat } from '../systems/hq.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -41,6 +41,7 @@ export default class BattleScene extends Phaser.Scene {
       createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 })
     ];
     this.matchResult = null;
+    this.matchTimeRemaining = 300;
     this.createDemoUnits();
     this.input.on('pointerdown', (pointer) => this.handlePointerDown(pointer));
     this.input.on('pointerup', (pointer) => this.handlePointerUp(pointer));
@@ -54,12 +55,15 @@ export default class BattleScene extends Phaser.Scene {
   update(_time, delta) {
     if (this.matchResult) return;
     const dt = Math.min(delta / 1000, 0.05);
+    this.matchTimeRemaining = Math.max(0, this.matchTimeRemaining - dt);
     for (const unit of this.units) updateUnitMovement(unit, dt);
     resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
     const hqShots = updateHQCombat(this.hqs, this.units, dt);
     for (const shot of [...shots, ...hqShots]) this.addCombatEffect(shot);
     this.matchResult = getMatchResult(this.hqs);
+    if (!this.matchResult && this.matchTimeRemaining <= 0) this.matchResult = getTimeoutResult(this.hqs);
+    this.updateTimerText();
     if (this.matchResult) {
       const message = this.matchResult === 'draw' ? 'DRAW · BOTH HQs DESTROYED'
         : this.matchResult === 'player' ? 'VICTORY · ENEMY HQ DESTROYED'
@@ -156,14 +160,28 @@ export default class BattleScene extends Phaser.Scene {
       });
       return control;
     });
+    this.timerText = this.add.text(this.cameras.main.width / 2, 16, '05:00', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: 'bold',
+      color: '#ffffff', backgroundColor: '#101820', padding: { x: 9, y: 6 }
+    }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(110);
+    this.updateTimerText();
     this.layoutZoomControls();
     this.updateZoomControlStyles();
+  }
+
+  updateTimerText() {
+    if (!this.timerText) return;
+    const seconds = Math.ceil(this.matchTimeRemaining ?? 300);
+    const minutes = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const remainder = (seconds % 60).toString().padStart(2, '0');
+    this.timerText.setText(`${minutes}:${remainder}`);
   }
 
   layoutZoomControls() {
     this.zoomControls.forEach((control, index) => {
       control.setPosition(this.cameras.main.width - 16 - index * 54, 16);
     });
+    this.timerText?.setPosition(this.cameras.main.width / 2, 16);
   }
 
   updateZoomControlStyles() {
