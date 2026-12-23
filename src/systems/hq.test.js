@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createUnit } from '../units/unit.js';
-import { createHQ, updateHQCombat, getMatchResult, HQ_RULES } from './hq.js';
+import { createHQ, updateHQCombat, getMatchResult, getTimeoutResult, HQ_RULES } from './hq.js';
 
 test('HQ starts with the agreed 1500 health and fires at nearest enemy in range', () => {
   const hq = createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 });
