@@ -494,27 +494,32 @@ export default class BattleScene extends Phaser.Scene {
     const viewport = this.uiCamera ?? this.cameras.main;
     const width = viewport.width;
     const height = viewport.height;
+    const safeTop = this.safeAreaInsets?.top ?? 0;
+    const safeBottom = this.safeAreaInsets?.bottom ?? 0;
     this.zoomControls.forEach((control, index) => {
-      control.setPosition(width - 16 - index * 54, 16);
+      control.setPosition(width - 16 - index * 54, safeTop + 16);
     });
-    this.timerText?.setPosition(width / 2, 16);
-    this.menuButton?.setPosition(16, 16);
-    this.titleText?.setPosition(78, 16);
-    this.regroupButton?.setPosition(16, 126);
+    this.timerText?.setPosition(width / 2, safeTop + 16);
+    this.menuButton?.setPosition(16, safeTop + 16);
+    this.titleText?.setPosition(78, safeTop + 16);
+    this.statusText?.setPosition(16, safeTop + 46);
+    this.objectiveText?.setPosition(16, safeTop + 72);
+    this.supplyText?.setPosition(16, safeTop + 98);
+    this.regroupButton?.setPosition(16, safeTop + 126);
     this.layoutOverlayControls?.();
 
     const dockHeight = 70;
-    this.purchaseDock?.setPosition(0, height - dockHeight).setSize(width, dockHeight);
-    this.reinforcementHint?.setPosition(14, height - dockHeight + 7);
+    this.purchaseDock?.setPosition(0, height - dockHeight - safeBottom).setSize(width, dockHeight + safeBottom);
+    this.reinforcementHint?.setPosition(14, height - dockHeight - safeBottom + 7);
     this.purchaseButtons?.forEach((button, index) => {
-      button.setPosition(width * (index + 0.5) / 3, height - 9);
+      button.setPosition(width * (index + 0.5) / 3, height - safeBottom - 9);
     });
 
     const queueColumns = Math.max(1, Math.floor((width - 32) / 82));
     this.queueControls?.forEach((control, index) => {
       const column = index % queueColumns;
       const row = Math.floor(index / queueColumns);
-      control.setPosition(16 + column * 82, height - dockHeight - 21 - row * 20);
+      control.setPosition(16 + column * 82, height - dockHeight - safeBottom - 21 - row * 20);
     });
   }
 
@@ -541,6 +546,10 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   configureHudCamera() {
+    this.safeAreaInsets = {
+      top: Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top')) || 0,
+      bottom: Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-bottom')) || 0
+    };
     this.uiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     this.uiCamera.setScroll(0, 0);
     this.uiCamera.setZoom(1);
