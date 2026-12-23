@@ -93,9 +93,10 @@ This document records the implementation state and engineering constraints. Upda
 - HQ automatically targets the nearest enemy unit in range; HQ destruction resolves victory/defeat immediately (simultaneous destruction is a draw).
 - Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
 - Scene renders live health bars, short firing tracers and impact flashes; gun deployment has a small visual indicator.
-- Latest verified code commit: `718a27c6b43f96f701edb7e5279bc318b6229d1e`.
-- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51304157768
-- That run completed successfully: automated tests and production build passed.
+- Latest reinforcement HUD code commit: `1d5c970277556be1354bcf993c9efedf17b58532`.
+- Latest V2 documentation commit: `b4e7a27a7b673db0dde009dc46bf8a2db3c83361`.
+- Latest verified build check: https://github.com/envoys3/skirm/actions/runs/51325583953 — automated tests and production build passed.
+- Latest preview deployment: https://github.com/envoys3/skirm/actions/runs/51325584064 — successful. V2 preview remains at https://envoys3.github.io/skirm/v2-preview/; the existing V1 homepage was rechecked and still serves its original content.
 
 ## Important implementation behavior
 
@@ -123,7 +124,8 @@ This document records the implementation state and engineering constraints. Upda
 - Supply balance starts at the proposed 30 reserve per side; passive income and uncontested objective income are implemented using proposed, untested rates.
 - Unit kills award the proposed 30% purchase-cost reward. Player HUD displays whole-number Supply.
 - Reinforcement purchase queue, proposed costs/prep times, full pre-spawn cancellation refund, multiple HQ-adjacent spawn slots and retry-when-blocked behavior are implemented.
-- Player can purchase infantry/guns/tanks from the HUD; each visible queued item can be tapped to cancel for a full refund.
+- Player can purchase infantry/guns/tanks from a fixed-screen bottom reinforcement dock; buttons have larger touch padding, explicit plus signs and prices, and dim when current Supply is insufficient. Each visible queued item can be tapped to cancel for a full refund.
+- The reinforcement dock has a dark backing panel and is positioned above the bottom edge to reduce overlap with mobile browser/device safe areas. Queue labels sit immediately above it.
 - Spawned reinforcements receive five seconds of protection, can move, and cannot deal or receive damage during protection.
 - Player units can designate enemy HQs with the existing swipe-to-attack gesture. Only explicitly ordered units attack an HQ; ordinary target acquisition remains focused on enemy units. HQ attack orders approach firing range automatically.
 - AI is deterministic and uses simple heuristics; it is not yet a sophisticated opponent and has not been playtested for difficulty balance. Its cadence/defender limits are initial tuning values, not approved final balance.
@@ -131,7 +133,8 @@ This document records the implementation state and engineering constraints. Upda
 - Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
 - Movement waits when another living unit blocks the next movement step; it preserves the original path, resumes when clear and shows a BLOCKED label after two seconds. No automatic detours or repathing are performed; prolonged mutual deadlocks remain possible.
 - Camera initial fit behavior is prototype-only; revisit to ensure the map is not permanently shrunk to fit a phone.
-- No physical iPhone/browser test has been performed.
+- No physical iPhone test has been performed. The first user playtest confirmed that combat feels good and the whole battlefield is visible, but reported that the reinforcement purchase affordance was not obvious; the bottom dock has since been made more prominent and redeployed. User confirmation of the revised dock on-device is still pending.
+- Tank movement has been reported as 'laggy'; it is not yet clear whether this means slow movement speed or stuttering/blocking. Current unit creation gives all types the same default speed (2.6 tiles/sec), and movement uses unit-clearance blocking plus per-frame local spacing. Do not change tank speed or movement rules until the symptom is clarified.
 - CI verifies automated Node tests and Vite build, not runtime visual correctness or real-device touch behavior.
 
 ## Engineering rules
