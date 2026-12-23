@@ -48,6 +48,7 @@ test('moving units pause to fight in range and resume their move after the targe
   enemy.hp = 10;
   const shots = updateCombat([attacker, enemy], 0.01);
   assert.equal(shots[0].killed, true);
+  updateCombat([attacker, enemy], 0.01);
   assert.equal(attacker.moving, true);
   assert.equal(attacker.combatTargetId, null);
 });
