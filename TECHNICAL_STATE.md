@@ -1,3 +1,16 @@
+## Latest implementation — Mobile HUD camera and wipe recovery (2026-12-23)
+
+- Added a dedicated screen-space UI camera at zoom 1.0. The battlefield camera ignores HUD objects; the UI camera ignores battlefield objects. HUD rendering and pointer hit-testing therefore use the unzoomed viewport rather than battlefield zoom/scroll.
+- HUD layout now uses the UI camera viewport dimensions and accounts for iOS safe-area top/bottom insets supplied through CSS environment variables.
+- HUD elements include the top controls, timer, Supply/objective counters, reinforcement dock, queue controls, pause/result overlays and a new REGROUP AT HQ button. Dynamically spawned units and newly created queue controls are assigned to the appropriate camera.
+- Added a REGROUP AT HQ action: selects surviving player units and orders them toward a defensive rally point near the player HQ. If no units survive, it tells the player to queue reinforcements.
+- Added zero-unit comeback income: teams with no living combat units receive an additional 10 Supply/minute on top of the normal 3 Supply/minute. This applies symmetrically to player and AI and stops once a living unit exists. With no objectives, a wiped team earns 13 Supply/minute (10 Supply in about 46 seconds).
+- Increased reinforcement spawn protection from 5 to 10 seconds and now prioritises the spawn row closest to the friendly HQ.
+- Added automated tests for zero-unit income activation/deactivation and the revised spawn row/protection.
+- Commits: HUD camera/regroup `9bfca764`, safe-area layout `be2909f8`, comeback income `c7e161f2`, safer spawning `3e47f19f`, tests `0d4c0bb4` and `7c9fdb4c`.
+- **Verification status:** committed to `v2`, but not yet run through CI, browser runtime or physical iPhone testing. Do not describe the HUD coordinate fix or recovery tuning as verified until tested at 1×/2×/3× on a 390×844 device.
+- V1 `main` was not modified. No deployment was triggered.
+
 # SKIRM V2 — Technical State and Architecture
 
 This document records the implementation state and engineering constraints. Update it after meaningful code changes and verification.
