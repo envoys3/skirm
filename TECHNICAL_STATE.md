@@ -64,8 +64,8 @@ This document records the implementation state and engineering constraints. Upda
 - HQ automatically targets the nearest enemy unit in range; HQ destruction resolves victory/defeat immediately (simultaneous destruction is a draw).
 - Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
 - Scene renders live health bars, short firing tracers and impact flashes; gun deployment has a small visual indicator.
-- Latest verified commit at time of writing: `edd6b2a9ec1a95ea3af51fc376644a61233a5e08`.
-- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51297834234
+- Latest verified commit: `f3ff0b008eeec1c0f02579a40e9098255112cc1b`.
+- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51299367738
 - That run completed successfully: automated tests and production build passed.
 
 ## Important implementation behavior
