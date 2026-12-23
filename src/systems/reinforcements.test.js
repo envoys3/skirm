@@ -33,7 +33,7 @@ test('cancelling a queued order refunds its full cost', () => {
   assert.equal(cancelReinforcement(state, supplies, 'player', item.id), false);
 });
 
-test('a ready reinforcement spawns near its own HQ with five seconds of protection', () => {
+test('a ready reinforcement spawns in the inner HQ row with ten seconds of protection', () => {
   const state = createReinforcementState();
   const supplies = createSupplyState(100);
   const item = purchaseReinforcement(state, supplies, 'player', 'infantry');
@@ -41,8 +41,8 @@ test('a ready reinforcement spawns near its own HQ with five seconds of protecti
   assert.equal(spawned.length, 1);
   assert.equal(spawned[0].id, item.id);
   assert.equal(spawned[0].team, 'player');
-  assert.equal(spawned[0].spawnProtectionSeconds, REINFORCEMENT_RULES.spawnProtectionSeconds);
-  assert.ok(spawned[0].tileY >= 20 && spawned[0].tileY <= 21);
+  assert.equal(spawned[0].spawnProtectionSeconds, 10);
+  assert.equal(spawned[0].tileY, 21);
 });
 
 test('enemy proximity alone does not block a spawn tile', () => {
