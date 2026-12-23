@@ -39,6 +39,9 @@ This document records the implementation state and engineering constraints. Upda
 - `src/systems/objectives.test.js`: objective capture, contest, pause/resume and income eligibility tests.
 - `src/systems/supply.js`: passive/objective Supply income and kill rewards.
 - `src/systems/supply.test.js`: Supply income, contest suppression, reward and time-step tests.
+- `src/systems/reinforcements.js`: purchases, simultaneous preparation timers, cancellation and spawn-slot selection.
+- `src/systems/reinforcements.test.js`: queue, refunds, simultaneous timers and spawn retry tests.
+- `src/units/unit.test.js`: spawn-protection countdown tests.
 - `src/units/unit.js`: logical unit construction and initial class stats.
 - `src/scenes/BattleScene.js`: Phaser battle scene, input, rendering and system integration.
 - `index.html`: Vite entry page.
@@ -93,7 +96,8 @@ This document records the implementation state and engineering constraints. Upda
 - Scene displays objective ownership, contest state and capture progress.
 - Supply balance starts at the proposed 30 reserve per side; passive income and uncontested objective income are implemented using proposed, untested rates.
 - Unit kills award the proposed 30% purchase-cost reward. Player HUD displays whole-number Supply.
-- Reinforcement purchase queues and spawning are not yet implemented.
+- Reinforcement purchase queue, proposed costs/prep times, full pre-spawn cancellation refund, multiple HQ-adjacent spawn slots and retry-when-blocked behavior are implemented.
+- Spawned reinforcements receive five seconds of protection, can move, and cannot deal or receive damage during protection.
 - Player units do not yet damage HQs, so normal gameplay cannot currently reduce HQ health through player orders; this remains a core combat task.
 - No full AI opponent.
 - Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
