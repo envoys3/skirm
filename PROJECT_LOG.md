@@ -4,6 +4,12 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ## Current checkpoint — 2026-12-23
 
+### Latest milestone: match timer and timeout scoring
+- Added a five-minute match clock to the battle scene.
+- At timeout, the winner is determined by remaining HQ health percentage; equal percentages draw.
+- Immediate HQ destruction result takes precedence over timeout scoring.
+- Added tests for timeout health comparison.
+
 ### Latest milestone: HQ combat and victory state
 - Added HQ entities with 1500 HP, 5-tile weapon range, 1.5-second firing interval and class-based damage (infantry 12, gun 8, tank 4).
 - HQ weapons automatically target the nearest living enemy in range.
@@ -39,7 +45,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Added combat tests. CI initially exposed incorrect test assumptions; those were corrected, and the latest run passed.
 
 ### Immediate next task
-Verify the combined combat/HQ changes through CI. Then add the match timer and end-of-time HQ health-percentage comparison. After that, implement objective capture and Supply. Do not jump ahead into unrelated redesign or re-open already settled decisions without a concrete reason.
+Allow player units to designate and damage the enemy HQ. HQ damage values for infantry/gun/tank have not been agreed, so do not invent final balance values: recommend a simple starting proposal for user approval. Then implement objective capture and Supply. Do not jump ahead into unrelated redesign or re-open already settled decisions without a concrete reason.
 
 ### Continuity instructions
 - User is new to RTS/game development; explain technical trade-offs in plain language and take responsibility for implementation details.
