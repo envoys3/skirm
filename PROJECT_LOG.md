@@ -1,3 +1,15 @@
+## Latest milestone — P0 mobile HUD and wipe-recovery fixes implemented (2026-12-23)
+
+- User's 10-match playtest exposed HUD drift/hitbox mismatch at iPhone fit zoom, HUD disappearance at 2×/3×, and an unrecoverable zero-unit economy.
+- Added a dedicated unzoomed UI camera. Main battlefield camera ignores HUD; UI camera ignores world objects. HUD positions and hit-testing now use the fixed viewport. Dynamically created reinforcement queue controls are also excluded from the battlefield camera; newly spawned units are excluded from the UI camera.
+- Added CSS-backed iOS safe-area insets and applied them to top HUD controls and the bottom reinforcement dock.
+- Added REGROUP AT HQ control to select surviving player units and order them to a rally point near HQ.
+- Added +10 Supply/minute comeback income for either team while it has zero living units, on top of 3 Supply/minute passive income. At zero objectives this is 13 Supply/minute, enough for Infantry in about 46 seconds.
+- Increased spawn protection to 10 seconds and prioritised the spawn row nearest the friendly HQ.
+- Added tests for comeback income and spawn changes.
+- Commits on `v2`: `9bfca764`, `c7e161f2`, `3e47f19f`, `0d4c0bb4`, `7c9fdb4c`, `be2909f8`, `3e2ec513`.
+- Not yet CI-tested or runtime/device-tested. A local GitHub clone could not be obtained in this environment, so do not claim tests/build passed. No deployment was triggered; preview still serves the previous deployed build. V1 `main` untouched.
+
 ## Latest milestone — Movement tuning, pause/quit menu and end-of-match results (2026-12-23)
 
 - User reported tanks intermittently stutter/freeze, infantry move too quickly, the end-of-match (EoM) screen is missing, and requested pause/quit controls.
