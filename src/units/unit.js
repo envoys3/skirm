@@ -4,7 +4,7 @@ const UNIT_STATS = Object.freeze({
   tank: { maxHp: 260, range: 3, fireInterval: 1.5 }
 });
 
-export function createUnit({ id, team, tileX, tileY, speed = 2.6, type = 'infantry' }) {
+export function createUnit({ id, team, tileX, tileY, speed = 2.6, type = 'infantry', spawnProtectionSeconds = 0 }) {
   const stats = UNIT_STATS[type];
   if (!stats) throw new Error(`Unknown unit type: ${type}`);
 
@@ -25,8 +25,19 @@ export function createUnit({ id, team, tileX, tileY, speed = 2.6, type = 'infant
     combatTargetId: null,
     resumeMovementAfterCombat: false,
     deploymentState: type === 'gun' ? 'packed' : null,
-    deploymentTimer: 0
+    deploymentTimer: 0,
+    spawnProtected: spawnProtectionSeconds > 0,
+    spawnProtectionRemaining: Math.max(0, spawnProtectionSeconds)
   };
+}
+
+export function updateSpawnProtection(units, deltaSeconds) {
+  if (deltaSeconds <= 0) return;
+  for (const unit of units) {
+    if (!unit.spawnProtected) continue;
+    unit.spawnProtectionRemaining = Math.max(0, unit.spawnProtectionRemaining - deltaSeconds);
+    if (unit.spawnProtectionRemaining === 0) unit.spawnProtected = false;
+  }
 }
 
 export { UNIT_STATS };
