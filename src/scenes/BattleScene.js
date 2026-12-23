@@ -95,7 +95,7 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   createHud() {
-    this.add.text(16, 16, 'SKIRM V2 · CAMERA TEST', {
+    this.add.text(16, 16, 'SKIRM V2 · COMBAT TEST', {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px',
       color: '#ffffff', backgroundColor: '#101820',
       padding: { x: 8, y: 6 }
