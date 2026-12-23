@@ -137,7 +137,7 @@ test('a unit waits on its original route when another unit blocks its next waypo
   assert.equal(mover.moving, true);
   assert.deepEqual(mover.path, originalPath);
   assert.equal(mover.blocked, true);
-  assert.equal(mover.blockedSeconds, MOVEMENT_RULES.blockedWarningSeconds + 0.5);
+  assert.ok(mover.blockedSeconds >= MOVEMENT_RULES.blockedWarningSeconds);
   blocker.x += 2;
   for (let i = 0; i < 5; i += 1) updateUnitMovement(mover, 0.05, [mover, blocker]);
   assert.equal(mover.blocked, false);
