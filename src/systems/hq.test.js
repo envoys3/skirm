@@ -76,13 +76,15 @@ test('player units deal the approved prototype damage to an explicitly designate
   assert.deepEqual([infantry.attackCooldown, tank.attackCooldown], [1, 1.5]);
 });
 
-test('HQ assault respects weapon range and attack orders do not chase', () => {
+test('HQ attack orders automatically approach a reachable firing position', () => {
   const hq = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
   const infantry = createUnit({ id: 'inf', team: 'player', tileX: 9, tileY: 5, type: 'infantry' });
   issueAttackOrder([infantry], hq);
-  assert.deepEqual(updateUnitHQCombat([infantry], [hq], 1), []);
+  assert.deepEqual(updateUnitHQCombat([infantry], [hq], 0.05), []);
   assert.equal(hq.hp, hq.maxHp);
-  assert.equal(infantry.moving, false);
+  assert.equal(infantry.moving, true);
+  assert.ok(infantry.path.length > 0);
+  assert.equal(infantry.order.targetKind, 'hq');
 });
 
 test('HQ assault uses normal cooldowns and requires two seconds of gun deployment', () => {
