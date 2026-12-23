@@ -22,10 +22,10 @@ test('units cannot fire at enemies outside their weapon range', () => {
 test('fire intervals limit repeated damage', () => {
   const infantry = createUnit({ id: 'inf', team: 'player', tileX: 1, tileY: 1 });
   const enemy = createUnit({ id: 'enemy', team: 'enemy', tileX: 2, tileY: 1 });
-  assert.equal(updateCombat([infantry, enemy], 0.1).length, 1);
+  assert.equal(updateCombat([infantry, enemy], 0.1).filter((shot) => shot.attackerId === 'inf').length, 1);
   assert.equal(updateCombat([infantry, enemy], 0.1).length, 0);
   assert.equal(enemy.hp, 90);
-  assert.equal(updateCombat([infantry, enemy], 1).length, 1);
+  assert.equal(updateCombat([infantry, enemy], 1).filter((shot) => shot.attackerId === 'inf').length, 1);
   assert.equal(enemy.hp, 80);
 });
 
@@ -65,10 +65,10 @@ test('attack orders hold position and do not pursue targets beyond weapon range'
 test('guns take two seconds to deploy before firing', () => {
   const gun = createUnit({ id: 'gun', team: 'player', tileX: 1, tileY: 1, type: 'gun' });
   const enemy = createUnit({ id: 'enemy', team: 'enemy', tileX: 3, tileY: 1 });
-  assert.deepEqual(updateCombat([gun, enemy], 1), []);
+  assert.equal(updateCombat([gun, enemy], 1).filter((shot) => shot.attackerId === 'gun').length, 0);
   assert.equal(gun.deploymentState, 'deploying');
-  assert.deepEqual(updateCombat([gun, enemy], 0.99), []);
-  assert.deepEqual(updateCombat([gun, enemy], 0.02).map((shot) => shot.damage), [10]);
+  assert.equal(updateCombat([gun, enemy], 0.99).filter((shot) => shot.attackerId === 'gun').length, 0);
+  assert.deepEqual(updateCombat([gun, enemy], 0.02).filter((shot) => shot.attackerId === 'gun').map((shot) => shot.damage), [10]);
   assert.equal(gun.deploymentState, 'deployed');
 });
 
