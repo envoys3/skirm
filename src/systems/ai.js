@@ -11,7 +11,7 @@ export const AI_RULES = Object.freeze({
 });
 
 const UNIT_TYPES = Object.freeze(['infantry', 'gun', 'tank']);
-const COUNTER_FOR = Object.freeze({ infantry: 'tank', gun: 'infantry', tank: 'gun' });
+const COUNTER_FOR = Object.freeze({ infantry: 'gun', gun: 'tank', tank: 'infantry' });
 
 export function createAIState(difficulty = 'easy') {
   const selectedDifficulty = AI_RULES[difficulty] ? difficulty : 'easy';
