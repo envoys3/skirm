@@ -50,6 +50,9 @@ The V2 prototype now includes:
 - Supply accrues from passive income and uncontested owned objectives
 - Unit kills award Supply based on the defeated unit's proposed purchase cost
 - Player Supply balance is displayed in the HUD
+- Infantry/gun/tank reinforcement purchases with simultaneous prep timers
+- Queue cancellation gives a full refund before spawn
+- Reinforcements spawn near their HQ with five seconds of invulnerability and cannot deal damage during protection
 - Immediate victory/defeat when an HQ is destroyed
 - Autonomous engagement of enemies inside weapon range, with movement orders resuming after combat
 - Gun deployment and pack-up delays (2 seconds each)
