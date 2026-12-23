@@ -19,7 +19,7 @@ function findById(units, id) {
 }
 
 function canTarget(attacker, target) {
-  return target && target.alive && target.team !== attacker.team &&
+  return target && target.alive && !target.spawnProtected && target.team !== attacker.team &&
     distanceBetween(attacker, target) <= UNIT_STATS[attacker.type].range;
 }
 
@@ -48,7 +48,7 @@ export function updateCombat(units, deltaSeconds) {
   const shots = [];
 
   for (const unit of units) {
-    if (!unit.alive) continue;
+    if (!unit.alive || unit.spawnProtected) continue;
 
     const target = chooseTarget(unit, units);
     if (!target) {
