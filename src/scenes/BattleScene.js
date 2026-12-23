@@ -96,7 +96,10 @@ export default class BattleScene extends Phaser.Scene {
       if (shot.killed) {
         const target = this.units.find((unit) => unit.id === shot.targetId);
         const attacker = [...this.units, ...this.hqs].find((entity) => entity.id === shot.attackerId);
-        if (target && attacker) awardKillReward(this.supplies, attacker.team, target.type);
+        if (target && attacker) {
+          if (attacker.type) target.lastKilledByType = attacker.type;
+          awardKillReward(this.supplies, attacker.team, target.type);
+        }
       }
       this.addCombatEffect(shot);
     }
