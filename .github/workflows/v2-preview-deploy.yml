@@ -1,0 +1,64 @@
+name: Deploy SKIRM V2 preview
+
+on:
+  push:
+    branches: [v2]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: skirm-v2-preview
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out V1 site source (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Check out V2 source
+        uses: actions/checkout@v4
+        with:
+          ref: v2
+          path: source
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install V2 dependencies
+        working-directory: source
+        run: npm install
+
+      - name: Test V2
+        working-directory: source
+        run: npm test
+
+      - name: Build V2 for preview path
+        working-directory: source
+        run: npm run build -- --base=/skirm/v2-preview/
+
+      - name: Add V2 preview without changing V1 files
+        run: |
+          mkdir -p site/v2-preview
+          cp -R source/dist/. site/v2-preview/
+
+      - name: Commit preview files to main
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v2-preview
+          if git diff --cached --quiet; then
+            echo "Preview is already up to date."
+            exit 0
+          fi
+          git commit -m "Deploy V2 preview"
+          git push origin HEAD:main
