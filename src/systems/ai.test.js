@@ -12,7 +12,7 @@ function unit(id, team, type, tileX, tileY) {
 }
 
 test('Easy AI chooses an underrepresented unit type and respects affordability', () => {
-  const player = [unit('p1', 'player', 'infantry', 4, 10), unit('p2', 'player', 'infantry', 5, 10)];
+  const player = [unit('p1', 'player', 'infantry', 4, 10), unit('p2', 'player', 'infantry', 5, 10), unit('p3', 'player', 'infantry', 6, 10), unit('p4', 'player', 'infantry', 7, 10)];
   const enemy = [unit('e1', 'enemy', 'infantry', 4, 2), unit('e2', 'enemy', 'infantry', 5, 2)];
   assert.equal(chooseAIReinforcementType({
     difficulty: 'easy', playerUnits: player, enemyUnits: enemy, supply: 16

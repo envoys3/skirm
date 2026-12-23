@@ -123,7 +123,7 @@ export default class ArmySelectionScene extends Phaser.Scene {
     const width = this.scale.width;
     const height = this.scale.height;
     this.background.setSize(width, height);
-    this.panel.setPosition(width / 2, height / 2).setSize(Math.min(width - 24, 560), Math.min(height - 36, 690));
+    this.panel.setPosition(width / 2, height / 2).setSize(Math.min(width - 24, 560), Math.min(height - 36, 1180));
     this.title.setPosition(width / 2, height * 0.17);
     this.subtitle.setPosition(width / 2, height * 0.225);
     this.budgetText.setPosition(width / 2, height * 0.315);
