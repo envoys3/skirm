@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createUnit } from '../units/unit.js';
 import { MAP_DATA, TERRAIN } from '../map/mapData.js';
-import { issueGroupMoveOrder, issueMoveOrder, updateUnitMovement } from './movement.js';
+import { issueGroupMoveOrder, issueMoveOrder, updateUnitMovement, MOVEMENT_RULES } from './movement.js';
 
 test('group movement assigns distinct reachable destination tiles', () => {
   const units = [
@@ -42,7 +42,7 @@ test('an invalid replacement order does not erase the current route', () => {
   assert.equal(unit.moving, true);
 });
 
-import { applyAnchoredZoom, calculateZoomLevels, clampZoom } from './cameraControls.js';
+import { applyAnchoredZoom, calculateZoomLevels, clampZoom, applyPinchPan } from './cameraControls.js';
 test('camera presets are 1x, 2x and 3x relative to strategic fit', () => {
   const [strategic, command, tactical] = calculateZoomLevels(390, 844, 576, 768);
   assert.ok(Math.abs(command - strategic * 2) < 1e-10);
@@ -66,8 +66,6 @@ test('anchored zoom preserves the world point beneath its anchor', () => {
   assert.ok(Math.abs(before.x - after.x) < 1e-10);
   assert.ok(Math.abs(before.y - after.y) < 1e-10);
 });
-
-import { applyPinchPan } from './cameraControls.js';
 test('two-finger pan moves the camera while preserving the pinch anchor', () => {
   const camera = {
     x: 0, y: 0, zoom: 1, scrollX: 10, scrollY: 20,
@@ -93,9 +91,7 @@ test('group movement can route 30, 50 and 80 logical units', () => {
   const starts = [];
   for (let y = 19; y < 24; y += 1) {
     for (let x = 0; x < 18; x += 1) {
-      if (MAP_DATA[y][x] !== TERRAIN.ROCK && MAP_DATA[y][x] !== TERRAIN.HQ) {
-        starts.push([x, y]);
-      }
+      if (MAP_DATA[y][x] !== TERRAIN.ROCK && MAP_DATA[y][x] !== TERRAIN.HQ) starts.push([x, y]);
     }
   }
   for (const count of [30, 50, 80]) {
@@ -130,4 +126,20 @@ test('attack orders store the designated target and stop the previous move', () 
     assert.equal(unit.moving, false);
     assert.deepEqual(unit.path, []);
   }
+});
+
+test('a unit waits on its original route when another unit blocks its next waypoint', () => {
+  const mover = createUnit({ id: 'mover', team: 'player', tileX: 4, tileY: 4 });
+  const blocker = createUnit({ id: 'blocker', team: 'enemy', tileX: 5, tileY: 4 });
+  assert.equal(issueMoveOrder(mover, 6, 4), true);
+  const originalPath = structuredClone(mover.path);
+  for (let i = 0; i < 50; i += 1) updateUnitMovement(mover, 0.05, [mover, blocker]);
+  assert.equal(mover.moving, true);
+  assert.deepEqual(mover.path, originalPath);
+  assert.equal(mover.blocked, true);
+  assert.equal(mover.blockedSeconds, MOVEMENT_RULES.blockedWarningSeconds + 0.5);
+  blocker.x += 2;
+  for (let i = 0; i < 5; i += 1) updateUnitMovement(mover, 0.05, [mover, blocker]);
+  assert.equal(mover.blocked, false);
+  assert.ok(mover.x > 4.5);
 });
