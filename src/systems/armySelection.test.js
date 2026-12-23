@@ -26,9 +26,9 @@ test('composition purchases cannot exceed the 70 Supply budget', () => {
 });
 
 test('composition can spend the full budget or leave the remainder unused', () => {
-  const full = { infantry: 1, gun: 0, tank: 2 };
+  const full = { infantry: 3, gun: 1, tank: 1 };
   const partial = { infantry: 1, gun: 1, tank: 1 };
-  assert.equal(getCompositionCost(full), 58);
+  assert.equal(getCompositionCost(full), 70);
   assert.equal(getCompositionCost(partial), 50);
 });
 

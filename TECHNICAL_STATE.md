@@ -80,8 +80,8 @@ This document records the implementation state and engineering constraints. Upda
 - HQ automatically targets the nearest enemy unit in range; HQ destruction resolves victory/defeat immediately (simultaneous destruction is a draw).
 - Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
 - Scene renders live health bars, short firing tracers and impact flashes; gun deployment has a small visual indicator.
-- Latest verified code commit: `0387a14d8350249d60e1344b6c41f531a91aae4e`.
-- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51300875048
+- Latest verified code commit: `6e1901ba499a2a0e58fd27302e7caee5f3c724d1`.
+- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51301856529
 - That run completed successfully: automated tests and production build passed.
 
 ## Important implementation behavior
@@ -95,8 +95,8 @@ This document records the implementation state and engineering constraints. Upda
 - Combat is simulation-side, not yet a complete presentation layer.
 - Attack orders hold position and do not chase a target outside range.
 - Combat target acquisition is bounded to current weapon range.
-- Unit visuals currently use a simple scale change to reflect health; this is placeholder presentation, not final health bars/casualty animation.
-- Demo scene currently contains six friendly test units (mixed types) and one enemy tank.
+- Unit health bars, infantry squad silhouettes, firing tracers and impact flashes are prototype presentation; casualty animation, projectiles, explosions and smoke remain unfinished.
+- Battle scene creates player and enemy starting units from the pre-match composition; the enemy uses the same composition in a mirrored formation.
 - Phaser rendering/input is integrated in `BattleScene.js`; simulation systems should remain testable as pure modules wherever practical.
 
 ## Known limitations / not yet implemented
@@ -105,9 +105,7 @@ This document records the implementation state and engineering constraints. Upda
 - Player units still cannot damage HQ; the proposed player damage values have not been approved.
 - The selection screen and battle flow have not been visually verified in a running browser or on a physical iPhone.
 
-- No full playable match loop yet.
-- No objective capture logic or Supply economy.
-- No reinforcement purchase queue, spawning or spawn protection.
+- The project is still an early prototype, not yet a complete playable RTS.
 - Objective capture simulation is implemented: three central objectives, radius-two presence, fixed ten-second capture, contested pauses, progress persistence and objective-income eligibility.
 - Scene displays objective ownership, contest state and capture progress.
 - Supply balance starts at the proposed 30 reserve per side; passive income and uncontested objective income are implemented using proposed, untested rates.
@@ -116,7 +114,7 @@ This document records the implementation state and engineering constraints. Upda
 - Player can purchase infantry/guns/tanks from the HUD; each visible queued item can be tapped to cancel for a full refund.
 - Spawned reinforcements receive five seconds of protection, can move, and cannot deal or receive damage during protection.
 - Player units do not yet damage HQs, so normal gameplay cannot currently reduce HQ health through player orders; this remains a core combat task.
-- No full AI opponent.
+- Easy/Normal AI purchasing, strategic intent and tactical response are not implemented.
 - Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
 - Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
 - No robust dynamic traffic/deadlock/obstacle avoidance or automatic repathing.
@@ -136,10 +134,8 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Next implementation priorities
 
-1. Improve combat presentation: clear team/unit silhouettes, health display, muzzle/impact feedback and readable attack states.
-2. Validate target selection, attack/move override and gun deployment behavior in the running scene.
-3. Allow player units to designate and damage enemy HQs, with clear rules for HQ damage.
-4. Implement reinforcement purchasing, simultaneous preparation timers, cancellation/refunds and protected HQ-area spawning.
-5. Implement Supply income and reinforcement queue/spawn behavior.
-6. Implement AI and full match loop.
-7. Revisit mobile camera/map scale and conduct real iPhone testing.
+1. Implement Easy/Normal AI reinforcement purchasing, strategic intent and tactical response.
+2. Validate the army-selection-to-battle flow and current combat behavior in a running browser.
+3. Resolve the player-unit HQ damage rules and implement them only after the user approves the design values.
+4. Improve combat presentation with casualty animation, projectiles, explosions and smoke.
+5. Revisit mobile camera/map scale and conduct real iPhone testing.
