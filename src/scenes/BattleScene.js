@@ -31,6 +31,9 @@ export default class BattleScene extends Phaser.Scene {
     this.pathGraphics = this.add.graphics().setDepth(20);
     this.orderGraphics = this.add.graphics().setDepth(25);
     this.selectionGraphics = this.add.graphics().setDepth(30);
+    this.healthGraphics = this.add.graphics().setDepth(16);
+    this.combatEffectsGraphics = this.add.graphics().setDepth(18);
+    this.combatEffects = [];
     this.drawMap();
     this.createDemoUnits();
     this.input.on('pointerdown', (pointer) => this.handlePointerDown(pointer));
@@ -46,12 +49,17 @@ export default class BattleScene extends Phaser.Scene {
     const dt = Math.min(delta / 1000, 0.05);
     for (const unit of this.units) updateUnitMovement(unit, dt);
     resolveUnitSpacing(this.units);
-    updateCombat(this.units, dt);
+    const shots = updateCombat(this.units, dt);
+    for (const shot of shots) this.addCombatEffect(shot);
     for (const unit of this.units) {
-      unit.sprite.setPosition(unit.x * TILE_SIZE, unit.y * TILE_SIZE);
+      const x = unit.x * TILE_SIZE;
+      const y = unit.y * TILE_SIZE;
+      unit.sprite.setPosition(x, y);
       unit.sprite.setVisible(unit.alive);
-      if (unit.alive) unit.sprite.setScale(0.65 + 0.35 * (unit.hp / unit.maxHp));
+      unit.selectionRing.setPosition(x, y).setVisible(unit.alive && this.selectedUnits.includes(unit));
     }
+    this.drawHealthBars();
+    this.drawCombatEffects(dt);
 
     if (this.selectedUnits.every((unit) => !unit.moving)) this.drawSelectedPaths();
   }
@@ -88,9 +96,25 @@ export default class BattleScene extends Phaser.Scene {
 
   makeUnit({ id, team, tileX, tileY, type = 'infantry', color }) {
     const unit = createUnit({ id, team, tileX, tileY, type });
-    unit.sprite = this.add.circle(
-      unit.x * TILE_SIZE, unit.y * TILE_SIZE, TILE_SIZE * 0.28, color
-    ).setStrokeStyle(2, 0xffffff).setDepth(10);
+    const pieces = [];
+    if (type === 'infantry') {
+      const positions = [[-6, -4], [0, -6], [6, -4], [-4, 5], [4, 5]];
+      for (const [x, y] of positions) {
+        pieces.push(this.add.rectangle(x, y + 2, 4, 6, color).setStrokeStyle(0.8, 0x17212a));
+        pieces.push(this.add.circle(x, y - 2, 2.5, 0xe6c7a5).setStrokeStyle(0.7, 0x17212a));
+      }
+    } else if (type === 'gun') {
+      pieces.push(this.add.rectangle(0, 0, 20, 10, color).setStrokeStyle(2, 0x17212a));
+      pieces.push(this.add.rectangle(0, -8, 4, 15, 0xd6d9d5).setStrokeStyle(1, 0x17212a));
+      pieces.push(this.add.circle(0, -2, 3, 0x303b42).setStrokeStyle(1, 0xe8edf0));
+    } else {
+      pieces.push(this.add.rectangle(0, 0, 23, 15, color).setStrokeStyle(2, 0x17212a));
+      pieces.push(this.add.rectangle(0, -2, 13, 9, 0x42535a).setStrokeStyle(1, 0xd5dde0));
+      pieces.push(this.add.rectangle(0, -10, 3, 13, 0xd6d9d5).setStrokeStyle(1, 0x17212a));
+    }
+    unit.sprite = this.add.container(unit.x * TILE_SIZE, unit.y * TILE_SIZE, pieces).setDepth(10);
+    unit.selectionRing = this.add.ellipse(unit.x * TILE_SIZE, unit.y * TILE_SIZE, TILE_SIZE * 0.9, TILE_SIZE * 0.9)
+      .setStrokeStyle(2, COLORS.selection, 0.95).setDepth(9).setVisible(false);
     return unit;
   }
 
@@ -253,6 +277,54 @@ export default class BattleScene extends Phaser.Scene {
     );
   }
 
+  addCombatEffect(shot) {
+    const attacker = this.units.find((unit) => unit.id === shot.attackerId);
+    const target = this.units.find((unit) => unit.id === shot.targetId);
+    if (!attacker || !target) return;
+    this.combatEffects.push({
+      fromX: attacker.x * TILE_SIZE, fromY: attacker.y * TILE_SIZE,
+      toX: target.x * TILE_SIZE, toY: target.y * TILE_SIZE,
+      color: attacker.team === 'player' ? COLORS.player : COLORS.enemy,
+      life: 0.18, maxLife: 0.18
+    });
+  }
+
+  drawHealthBars() {
+    this.healthGraphics.clear();
+    for (const unit of this.units) {
+      if (!unit.alive) continue;
+      const x = unit.x * TILE_SIZE;
+      const y = unit.y * TILE_SIZE - TILE_SIZE * 0.48;
+      const width = 24;
+      const ratio = Phaser.Math.Clamp(unit.hp / unit.maxHp, 0, 1);
+      this.healthGraphics.fillStyle(0x101820, 0.9);
+      this.healthGraphics.fillRoundedRect(x - width / 2 - 1, y - 2, width + 2, 5, 2);
+      const healthColor = ratio > 0.6 ? 0x65d68a : ratio > 0.3 ? 0xf0c45c : 0xef7777;
+      this.healthGraphics.fillStyle(healthColor, 1);
+      this.healthGraphics.fillRoundedRect(x - width / 2, y - 1, width * ratio, 3, 1);
+      if (unit.type === 'gun' && unit.deploymentState && unit.deploymentState !== 'packed' && unit.deploymentState !== 'deployed') {
+        this.healthGraphics.fillStyle(0xffd166, 1);
+        this.healthGraphics.fillCircle(x + 15, y - 5, 2.5);
+      }
+    }
+  }
+
+  drawCombatEffects(deltaSeconds) {
+    this.combatEffectsGraphics.clear();
+    this.combatEffects = this.combatEffects.filter((effect) => {
+      effect.life -= deltaSeconds;
+      if (effect.life <= 0) return false;
+      const alpha = effect.life / effect.maxLife;
+      this.combatEffectsGraphics.lineStyle(2, effect.color, alpha);
+      this.combatEffectsGraphics.beginPath();
+      this.combatEffectsGraphics.moveTo(effect.fromX, effect.fromY);
+      this.combatEffectsGraphics.lineTo(effect.toX, effect.toY);
+      this.combatEffectsGraphics.strokePath();
+      this.combatEffectsGraphics.fillStyle(0xffe6a6, alpha);
+      this.combatEffectsGraphics.fillCircle(effect.toX, effect.toY, 4 * alpha + 1);
+      return true;
+    });
+  }
   drawOrderIndicators() {
     this.orderGraphics.clear();
     for (const unit of this.selectedUnits) {
@@ -298,9 +370,7 @@ export default class BattleScene extends Phaser.Scene {
   setSelection(units) {
     this.selectedUnits = units;
     for (const unit of this.units) {
-      unit.sprite.setStrokeStyle(
-        2, this.selectedUnits.includes(unit) ? COLORS.selection : 0xffffff
-      );
+      unit.selectionRing.setVisible(unit.alive && this.selectedUnits.includes(unit));
     }
     this.drawSelectedPaths();
     this.drawOrderIndicators();
