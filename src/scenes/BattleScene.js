@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { MAP_DATA, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE, TERRAIN } from '../map/mapData.js';
 import { createUnit } from '../units/unit.js';
-import { issueGroupMoveOrder, resolveUnitSpacing, updateUnitMovement } from '../systems/movement.js';
+import { issueGroupMoveOrder, updateUnitMovement } from '../systems/movement.js';
 import { applyAnchoredZoom, applyPinchPan, calculateZoomLevels } from '../systems/cameraControls.js';
 import { issueAttackOrder } from '../systems/orders.js';
 import { updateCombat } from '../systems/combat.js';
@@ -56,6 +56,8 @@ export default class BattleScene extends Phaser.Scene {
     ];
     this.matchResult = null;
     this.matchTimeRemaining = 300;
+    this.isPaused = false;
+    this.endOfMatchShown = false;
     this.objectives = createObjectives();
     this.supplies = createSupplyState();
     this.reinforcements = createReinforcementState();
@@ -69,10 +71,11 @@ export default class BattleScene extends Phaser.Scene {
     this.centerCamera(true);
     this.createHud();
     this.createReinforcementControls();
+    this.createOverlayControls();
   }
 
   update(_time, delta) {
-    if (this.matchResult) return;
+    if (this.matchResult || this.isPaused) return;
     const dt = Math.min(delta / 1000, 0.05);
     this.matchTimeRemaining = Math.max(0, this.matchTimeRemaining - dt);
     updateSpawnProtection(this.units, dt);
@@ -88,7 +91,6 @@ export default class BattleScene extends Phaser.Scene {
       hqs: this.hqs, reinforcements: this.reinforcements
     }, dt);
     for (const unit of this.units) updateUnitMovement(unit, dt, this.units);
-    resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
     const unitHQShots = updateUnitHQCombat(this.units, this.hqs, dt);
     const hqShots = updateHQCombat(this.hqs, this.units, dt);
@@ -118,6 +120,7 @@ export default class BattleScene extends Phaser.Scene {
         : this.matchResult === 'player' ? (timedOut ? 'VICTORY · HQ HEALTH LEAD' : 'VICTORY · ENEMY HQ DESTROYED')
         : (timedOut ? 'DEFEAT · HQ HEALTH TRAIL' : 'DEFEAT · YOUR HQ DESTROYED');
       this.statusText.setText(message);
+      if (!this.endOfMatchShown) this.showEndOfMatch();
     }
     for (const unit of this.units) {
       const x = unit.x * TILE_SIZE;
@@ -188,11 +191,20 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   createHud() {
-    this.add.text(16, 16, 'SKIRM V2 · NORMAL AI', {
+    this.titleText = this.add.text(68, 16, 'SKIRM V2 · NORMAL AI', {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px',
       color: '#ffffff', backgroundColor: '#101820',
       padding: { x: 8, y: 6 }
     }).setScrollFactor(0).setDepth(100);
+    this.menuButton = this.add.text(16, 16, 'Ⅱ', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '16px', fontStyle: 'bold',
+      color: '#ffffff', backgroundColor: '#263746',
+      padding: { x: 11, y: 6 }
+    }).setScrollFactor(0).setDepth(120).setInteractive({ useHandCursor: true });
+    this.menuButton.on('pointerdown', (pointer) => {
+      pointer.event?.stopPropagation?.();
+      this.showPauseMenu();
+    });
     this.statusText = this.add.text(16, 46, 'Swipe from a unit to move / attack. Two fingers pan and zoom.', {
       fontFamily: 'system-ui, sans-serif', fontSize: '12px',
       color: '#ffffff', backgroundColor: '#101820',
@@ -225,6 +237,119 @@ export default class BattleScene extends Phaser.Scene {
     this.updateTimerText();
     this.layoutZoomControls();
     this.updateZoomControlStyles();
+  }
+
+
+  createOverlayControls() {
+    this.overlayBackdrop = this.add.rectangle(0, 0, 1, 1, 0x05090c, 0.82)
+      .setOrigin(0).setScrollFactor(0).setDepth(300).setInteractive();
+    this.overlayBackdrop.on('pointerdown', (pointer) => pointer.event?.stopPropagation?.());
+    this.overlayPanel = this.add.rectangle(0, 0, 1, 1, 0x1b2a32, 1)
+      .setStrokeStyle(2, 0xd6b54c).setScrollFactor(0).setDepth(301);
+    this.overlayTitle = this.add.text(0, 0, '', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '25px', fontStyle: 'bold',
+      color: '#f4f1e8', align: 'center'
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(302);
+    this.overlaySubtitle = this.add.text(0, 0, '', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '13px',
+      color: '#c4d0d2', align: 'center', lineSpacing: 7,
+      wordWrap: { width: 280 }
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(302);
+    this.overlayPrimaryButton = this.makeOverlayButton('RESUME', () => {
+      if (this.overlayMode === 'result') {
+        this.scene.start('ArmySelectionScene');
+      } else {
+        this.closePauseMenu();
+      }
+    });
+    this.overlaySecondaryButton = this.makeOverlayButton('QUIT MATCH', () => {
+      if (this.overlayMode === 'pause') this.showQuitConfirmation();
+      else if (this.overlayMode === 'quit-confirm') this.scene.start('ArmySelectionScene');
+    });
+    this.setOverlayVisible(false);
+    this.layoutOverlayControls();
+  }
+
+  makeOverlayButton(label, callback) {
+    const button = this.add.text(0, 0, label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', fontStyle: 'bold',
+      color: '#ffffff', backgroundColor: '#315c49',
+      padding: { x: 20, y: 12 }
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(303).setInteractive({ useHandCursor: true });
+    button.on('pointerdown', (pointer) => {
+      pointer.event?.stopPropagation?.();
+      callback();
+    });
+    return button;
+  }
+
+  setOverlayVisible(visible) {
+    for (const item of [
+      this.overlayBackdrop, this.overlayPanel, this.overlayTitle, this.overlaySubtitle,
+      this.overlayPrimaryButton, this.overlaySecondaryButton
+    ]) item?.setVisible(visible);
+  }
+
+  layoutOverlayControls() {
+    if (!this.overlayBackdrop || !this.cameras?.main) return;
+    const width = this.cameras.main.width;
+    const height = this.cameras.main.height;
+    const panelWidth = Math.min(340, width - 32);
+    this.overlayBackdrop.setSize(width, height);
+    this.overlayPanel.setPosition(width / 2, height / 2).setSize(panelWidth, 280);
+    this.overlayTitle.setPosition(width / 2, height / 2 - 86);
+    this.overlaySubtitle.setPosition(width / 2, height / 2 - 20);
+    this.overlayPrimaryButton.setPosition(width / 2, height / 2 + 65);
+    this.overlaySecondaryButton.setPosition(width / 2, height / 2 + 120);
+  }
+
+  showPauseMenu() {
+    if (this.matchResult || this.isPaused) return;
+    this.isPaused = true;
+    this.overlayMode = 'pause';
+    this.overlayTitle.setText('PAUSED');
+    this.overlaySubtitle.setText('The battle is paused. Your units and match clock are frozen.');
+    this.overlayPrimaryButton.setText('RESUME').setVisible(true);
+    this.overlaySecondaryButton.setText('QUIT MATCH').setVisible(true);
+    this.setOverlayVisible(true);
+    this.layoutOverlayControls();
+  }
+
+  showQuitConfirmation() {
+    this.overlayMode = 'quit-confirm';
+    this.overlayTitle.setText('QUIT THIS MATCH?');
+    this.overlaySubtitle.setText('Your current battle will be abandoned.');
+    this.overlayPrimaryButton.setText('KEEP PLAYING').setVisible(true);
+    this.overlaySecondaryButton.setText('YES, QUIT').setVisible(true);
+    this.layoutOverlayControls();
+  }
+
+  closePauseMenu() {
+    if (this.matchResult) return;
+    this.isPaused = false;
+    this.setOverlayVisible(false);
+  }
+
+  showEndOfMatch() {
+    this.endOfMatchShown = true;
+    this.isPaused = true;
+    this.overlayMode = 'result';
+    const title = this.matchResult === 'player' ? 'VICTORY'
+      : this.matchResult === 'enemy' ? 'DEFEAT' : 'DRAW';
+    const timedOut = this.matchTimeRemaining <= 0;
+    const reason = timedOut ? 'TIME LIMIT REACHED · HQ HEALTH COMPARISON'
+      : this.matchResult === 'draw' ? 'BOTH HQs DESTROYED' 
+      : this.matchResult === 'player' ? 'ENEMY HQ DESTROYED' : 'YOUR HQ DESTROYED';
+    const playerHQ = this.hqs.find((hq) => hq.team === 'player');
+    const enemyHQ = this.hqs.find((hq) => hq.team === 'enemy');
+    const timeLeft = Math.ceil(this.matchTimeRemaining);
+    const time = `${Math.floor(timeLeft / 60).toString().padStart(2, '0')}:${(timeLeft % 60).toString().padStart(2, '0')}`;
+    this.overlayTitle.setText(title);
+    this.overlaySubtitle.setText(`${reason}\n\nPLAYER HQ  ${Math.ceil(playerHQ.hp)} / ${playerHQ.maxHp}\nENEMY HQ  ${Math.ceil(enemyHQ.hp)} / ${enemyHQ.maxHp}\nTIME LEFT  ${time}`);
+    this.overlayPrimaryButton.setText('PLAY AGAIN').setVisible(true);
+    this.overlaySecondaryButton.setVisible(false);
+    this.setOverlayVisible(true);
+    this.layoutOverlayControls();
   }
 
   createObjectiveLabels() {
@@ -368,6 +493,9 @@ export default class BattleScene extends Phaser.Scene {
       control.setPosition(width - 16 - index * 54, 16);
     });
     this.timerText?.setPosition(width / 2, 16);
+    this.menuButton?.setPosition(16, 16);
+    this.titleText?.setPosition(68, 16);
+    this.layoutOverlayControls?.();
 
     const dockHeight = 70;
     this.purchaseDock?.setPosition(0, height - dockHeight).setSize(width, dockHeight);
@@ -394,11 +522,13 @@ export default class BattleScene extends Phaser.Scene {
   isOverHud(x, y) {
     const controls = [
       ...this.zoomControls,
+      this.menuButton,
       ...(this.purchaseButtons ?? []),
       ...(this.queueControls ?? [])
     ];
-    return this.purchaseDock?.getBounds().contains(x, y) ||
-      controls.some((control) => control.getBounds().contains(x, y));
+    return (this.overlayBackdrop?.visible && this.overlayBackdrop.getBounds().contains(x, y)) ||
+      this.purchaseDock?.getBounds().contains(x, y) ||
+      controls.some((control) => control?.getBounds().contains(x, y));
   }
 
   getGestureSnapshot() {
@@ -412,7 +542,7 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   handlePointerMove(pointer) {
-    if (!this.activePointers.has(pointer.id)) return;
+    if (this.isPaused || !this.activePointers.has(pointer.id)) return;
     this.activePointers.set(pointer.id, { x: pointer.x, y: pointer.y });
     if (this.activePointers.size < 2 || !this.gestureActive) return;
     const current = this.getGestureSnapshot();
@@ -439,6 +569,7 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   handlePointerDown(pointer) {
+    if (this.isPaused || this.matchResult) return;
     this.activePointers.set(pointer.id, { x: pointer.x, y: pointer.y });
     if (this.activePointers.size >= 2) {
       this.gestureActive = true;
@@ -453,6 +584,7 @@ export default class BattleScene extends Phaser.Scene {
 
   handlePointerUp(pointer) {
     this.activePointers.delete(pointer.id);
+    if (this.isPaused || this.matchResult) { this.dragStart = null; return; }
     if (this.gestureActive) {
       if (this.activePointers.size < 2) {
         this.gestureSnapshot = null;
