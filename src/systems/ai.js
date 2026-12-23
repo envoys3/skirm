@@ -49,9 +49,10 @@ export function chooseAIReinforcementType({ difficulty = 'easy', playerUnits, en
     if (scores[0]?.score > 0) return scores[0].type;
   }
 
+  const totalEnemyUnits = UNIT_TYPES.reduce((total, type) => total + enemyCounts[type], 0);
   return affordable.map((type) => ({
     type,
-    score: (playerCounts[type] + 1) / (enemyCounts[type] + 1),
+    score: enemyCounts[type] / Math.max(1, totalEnemyUnits),
     cost: SUPPLY_RULES.unitCosts[type]
   })).sort((a, b) => a.score - b.score || a.cost - b.cost)[0].type;
 }
