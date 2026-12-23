@@ -30,7 +30,7 @@ test('each uncontested owned objective adds 2.5 Supply per minute', () => {
   objectives[1].owner = 'player';
   const units = [
     createUnit({ id: 'player', team: 'player', tileX: 8, tileY: 20 }),
-    createUnit({ id: 'enemy', team: 'enemy', tileX: 8, tileY: 3 })
+    createUnit({ id: 'enemy', team: 'enemy', tileX: 0, tileY: 0 })
   ];
   updateSupply(supplies, objectives, units, 60);
   assert.equal(supplies.player, 8);
