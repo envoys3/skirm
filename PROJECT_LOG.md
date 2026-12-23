@@ -6,7 +6,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ### Latest milestone: Easy / Normal AI opponent
 - Added a deterministic AI controller that uses the same Supply balance and reinforcement queue as the player; it has no bonus income or hidden resources.
-- Easy AI purchases less frequently and sends at most one unit to respond to an immediate threat near its HQ. Its reinforcement choice favours the unit type it has least represented relative to the mirrored starting force.
+- Easy AI purchases less frequently and chooses the least represented unit type in its current force. It sends at most one unit to respond to an immediate threat near its HQ.
 - Normal AI purchases more frequently and chooses counters to the player's current unit composition using the prototype counter triangle.
 - Both difficulties distribute units across objectives, prioritise neutral/player-owned or contested objectives, and keep uncontested friendly objectives at lower priority.
 - If player units enter the enemy HQ's defensive radius, the AI redirects only the nearest required defenders (within its difficulty limit) to respond.
@@ -36,7 +36,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Spawn slot checks avoid rocks, cover, HQ tiles and occupied positions; enemy proximity alone does not block a free slot.
 - Spawned units receive five seconds of invulnerability, can move, and cannot deal or receive damage while protected.
 - Added simple mobile purchase controls and queue labels to the battle HUD.
-- AI purchasing/decision-making and the pre-match starting army selection screen remain unimplemented.
+- Enemy purchases use the AI controller described in the latest milestone above; both sides use the same reinforcement queue and spawn rules.
 
 ### Latest milestone: Supply economy foundation
 - Added per-team Supply balances, starting at the proposed 30 reserve.
@@ -80,10 +80,10 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - No V2 deployment has been made to the V1 public page.
 
 ### Latest verified state
-- Latest verified code commit: `0387a14d8350249d60e1344b6c41f531a91aae4e`.
-- Latest verified CI run: https://github.com/envoys3/skirm/actions/runs/51300875048
+- Latest verified code commit: `08fe35a922df70ceb4c5ba4f749ca408b218b9ea`.
+- Latest verified CI run: https://github.com/envoys3/skirm/actions/runs/51303081138
 - CI result: success. Automated tests and production build both passed.
-- Current state: early prototype with movement, camera, order designation and first deterministic combat simulation. Not yet a complete playable RTS.
+- Current state: early prototype with army selection, movement, camera, objectives, Supply, reinforcements, deterministic combat and a basic Easy/Normal AI. Not yet a complete playable RTS.
 - No physical iPhone test has been performed.
 
 ### Latest milestone: first combat simulation

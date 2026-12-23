@@ -86,8 +86,8 @@ This document records the implementation state and engineering constraints. Upda
 - HQ automatically targets the nearest enemy unit in range; HQ destruction resolves victory/defeat immediately (simultaneous destruction is a draw).
 - Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
 - Scene renders live health bars, short firing tracers and impact flashes; gun deployment has a small visual indicator.
-- Latest verified code commit: `6e1901ba499a2a0e58fd27302e7caee5f3c724d1`.
-- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51301856529
+- Latest verified code commit: `08fe35a922df70ceb4c5ba4f749ca408b218b9ea`.
+- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51303081138
 - That run completed successfully: automated tests and production build passed.
 
 ## Important implementation behavior
@@ -107,8 +107,7 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Known limitations / not yet implemented
 
-- Easy/Normal AI reinforcement purchasing and strategic orders are not implemented.
-- Player units still cannot damage HQ; the proposed player damage values have not been approved.
+- Neither player nor AI units can currently damage HQ. Player-unit HQ damage values remain unapproved, and the HQ assault/victory loop is not complete.
 - The selection screen and battle flow have not been visually verified in a running browser or on a physical iPhone.
 
 - The project is still an early prototype, not yet a complete playable RTS.
@@ -120,7 +119,7 @@ This document records the implementation state and engineering constraints. Upda
 - Player can purchase infantry/guns/tanks from the HUD; each visible queued item can be tapped to cancel for a full refund.
 - Spawned reinforcements receive five seconds of protection, can move, and cannot deal or receive damage during protection.
 - Player units do not yet damage HQs, so normal gameplay cannot currently reduce HQ health through player orders; this remains a core combat task.
-- AI is deterministic and uses simple heuristics; it is not yet a sophisticated opponent and has not been playtested for difficulty balance.
+- AI is deterministic and uses simple heuristics; it is not yet a sophisticated opponent and has not been playtested for difficulty balance. Its cadence/defender limits are initial tuning values, not approved final balance.
 - Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
 - Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
 - No robust dynamic traffic/deadlock/obstacle avoidance or automatic repathing.
