@@ -29,8 +29,8 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - No V2 deployment has been made to the V1 public page.
 
 ### Latest verified state
-- Latest previously verified commit: `edd6b2a9ec1a95ea3af51fc376644a61233a5e08`. The new presentation changes are awaiting CI verification.
-- Latest verified CI run: https://github.com/envoys3/skirm/actions/runs/51297834234
+- Latest verified commit: `f3ff0b008eeec1c0f02579a40e9098255112cc1b`.
+- Latest verified CI run: https://github.com/envoys3/skirm/actions/runs/51299367738
 - CI result: success. Tests and production build both passed.
 - Current state: early prototype with movement, camera, order designation and first deterministic combat simulation. Not yet a complete playable RTS.
 - No physical iPhone test has been performed.
