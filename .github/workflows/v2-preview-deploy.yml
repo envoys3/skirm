@@ -1,6 +1,8 @@
 name: Deploy SKIRM V2 preview
 
 on:
+  push:
+    branches: [v2]
   workflow_dispatch:
 
 permissions:
