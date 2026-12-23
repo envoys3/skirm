@@ -42,3 +42,13 @@ test('HQ destruction resolves the match immediately', () => {
   assert.equal(getMatchResult([player, enemy]), 'draw');
   assert.equal(HQ_RULES.range, 5);
 });
+
+test('timeout winner is decided by remaining HQ health percentage', () => {
+  const player = createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 });
+  const enemy = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
+  player.hp = 750;
+  enemy.hp = 900;
+  assert.equal(getTimeoutResult([player, enemy]), 'enemy');
+  enemy.hp = 750;
+  assert.equal(getTimeoutResult([player, enemy]), 'draw');
+});
