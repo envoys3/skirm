@@ -52,3 +52,10 @@ test('timeout winner is decided by remaining HQ health percentage', () => {
   enemy.hp = 750;
   assert.equal(getTimeoutResult([player, enemy]), 'draw');
 });
+
+test('HQ weapons cannot damage spawn-protected reinforcements', () => {
+  const hq = createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 });
+  const protectedEnemy = createUnit({ id: 'protected', team: 'enemy', tileX: 9, tileY: 19, spawnProtectionSeconds: 5 });
+  assert.deepEqual(updateHQCombat([hq], [protectedEnemy], 2), []);
+  assert.equal(protectedEnemy.hp, protectedEnemy.maxHp);
+});
