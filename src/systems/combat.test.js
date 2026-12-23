@@ -39,6 +39,34 @@ test('a designated attack target takes priority when it is in range', () => {
   assert.equal(nearer.hp, nearer.maxHp);
 });
 
+test('after destroying its designated target, a unit engages the nearest remaining enemy', () => {
+  const attacker = createUnit({ id: 'attacker', team: 'player', tileX: 1, tileY: 1 });
+  const designated = createUnit({ id: 'designated', team: 'enemy', tileX: 2, tileY: 1 });
+  const nextNearest = createUnit({ id: 'next-nearest', team: 'enemy', tileX: 3, tileY: 1 });
+  attacker.order = { type: 'attack', targetId: designated.id };
+  designated.hp = 10;
+  const first = updateCombat([attacker, designated, nextNearest], 0.01);
+  assert.equal(first[0].targetId, designated.id);
+  const second = updateCombat([attacker, designated, nextNearest], 1);
+  assert.equal(second[0].targetId, nextNearest.id);
+  assert.equal(nextNearest.hp, 90);
+});
+
+test('units on an HQ assault order defend themselves and resume the HQ approach afterwards', () => {
+  const attacker = createUnit({ id: 'attacker', team: 'enemy', tileX: 5, tileY: 5 });
+  const localEnemy = createUnit({ id: 'local-enemy', team: 'player', tileX: 6, tileY: 5 });
+  attacker.order = { type: 'attack', targetId: 'player-hq', targetKind: 'hq' };
+  attacker.path = [{ x: 8.5, y: 2.5 }];
+  attacker.moving = true;
+  localEnemy.hp = 10;
+  const shots = updateCombat([attacker, localEnemy], 0.01);
+  assert.equal(shots[0].targetId, localEnemy.id);
+  assert.equal(attacker.moving, false);
+  updateCombat([attacker, localEnemy], 0.01);
+  assert.equal(attacker.moving, true);
+  assert.equal(attacker.order.targetKind, 'hq');
+});
+
 test('moving units pause to fight in range and resume their move after the target dies', () => {
   const attacker = createUnit({ id: 'attacker', team: 'player', tileX: 1, tileY: 1 });
   const enemy = createUnit({ id: 'enemy', team: 'enemy', tileX: 2, tileY: 1 });
