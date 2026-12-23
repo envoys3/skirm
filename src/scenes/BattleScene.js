@@ -11,6 +11,7 @@ import { awardKillReward, createSupplyState, updateSupply } from '../systems/sup
 import { cancelReinforcement, createReinforcementState, purchaseReinforcement, updateReinforcements } from '../systems/reinforcements.js';
 import { updateSpawnProtection } from '../units/unit.js';
 import { createStartingArmy, mirrorComposition } from '../systems/armySelection.js';
+import { createAIState, updateAI } from '../systems/ai.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -35,6 +36,7 @@ export default class BattleScene extends Phaser.Scene {
 
   init(data) {
     this.startingComposition = mirrorComposition(data?.startingComposition ?? { infantry: 2, gun: 1, tank: 1 });
+    this.aiState = createAIState(data?.difficulty ?? 'easy');
   }
 
   create() {
@@ -79,6 +81,10 @@ export default class BattleScene extends Phaser.Scene {
     }
     if (spawned.length) this.rebuildQueueControls();
     this.updateQueueControlLabels();
+    updateAI(this.aiState, {
+      units: this.units, objectives: this.objectives, supplies: this.supplies,
+      hqs: this.hqs, reinforcements: this.reinforcements
+    }, dt);
     for (const unit of this.units) updateUnitMovement(unit, dt);
     resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
@@ -171,7 +177,7 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   createHud() {
-    this.add.text(16, 16, 'SKIRM V2 · COMBAT TEST', {
+    this.add.text(16, 16, `SKIRM V2 · ${this.aiState.difficulty.toUpperCase()} AI`, {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px',
       color: '#ffffff', backgroundColor: '#101820',
       padding: { x: 8, y: 6 }

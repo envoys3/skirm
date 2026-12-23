@@ -26,6 +26,8 @@ This document records the implementation state and engineering constraints. Upda
 - `src/scenes/ArmySelectionScene.js`: pre-match composition selection UI and transition to battle.
 - `src/systems/armySelection.js`: starting budget validation, composition mirroring and symmetric starting formations.
 - `src/systems/armySelection.test.js`: starting composition and formation tests.
+- `src/systems/ai.js`: Easy/Normal opponent purchasing, objective strategy and HQ threat response.
+- `src/systems/ai.test.js`: deterministic AI decision tests.
 
 - `src/main.js`: Phaser application bootstrap and input pointer configuration.
 - `src/style.css`: page and game UI styling.
@@ -59,6 +61,10 @@ This document records the implementation state and engineering constraints. Upda
 - Starting composition is validated in a pure system module; AI starting composition mirrors the player's exact counts.
 - Starting formations use infantry forward, guns behind and tanks across the approaches, with the enemy formation mirrored 180 degrees.
 - Battle starts with 30 Supply reserve per side, separate from the starting army selection budget.
+- Easy/Normal AI uses its own 30 Supply reserve and the same queue, preparation and spawn rules as the player; no hidden income or free units.
+- Easy AI has a 12-second purchase cadence and sends at most one defender to an immediate HQ threat; Normal has a 7-second cadence, chooses counters to the player's composition and can send up to three defenders (limited to one per threat).
+- Both AI difficulties spread forces across objectives, prioritise neutral/player-held/contested points, and redirect only nearby defenders when the enemy HQ is under immediate threat.
+- Army selection screen allows Easy or Normal difficulty; Easy is the default.
 
 - Open Front 18×24 map in the prototype.
 - A* routing using PathFinding.js; each search creates a fresh grid because pathfinding mutates node state.
@@ -114,7 +120,7 @@ This document records the implementation state and engineering constraints. Upda
 - Player can purchase infantry/guns/tanks from the HUD; each visible queued item can be tapped to cancel for a full refund.
 - Spawned reinforcements receive five seconds of protection, can move, and cannot deal or receive damage during protection.
 - Player units do not yet damage HQs, so normal gameplay cannot currently reduce HQ health through player orders; this remains a core combat task.
-- Easy/Normal AI purchasing, strategic intent and tactical response are not implemented.
+- AI is deterministic and uses simple heuristics; it is not yet a sophisticated opponent and has not been playtested for difficulty balance.
 - Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
 - Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
 - No robust dynamic traffic/deadlock/obstacle avoidance or automatic repathing.
@@ -134,8 +140,7 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Next implementation priorities
 
-1. Implement Easy/Normal AI reinforcement purchasing, strategic intent and tactical response.
-2. Validate the army-selection-to-battle flow and current combat behavior in a running browser.
-3. Resolve the player-unit HQ damage rules and implement them only after the user approves the design values.
-4. Improve combat presentation with casualty animation, projectiles, explosions and smoke.
-5. Revisit mobile camera/map scale and conduct real iPhone testing.
+1. Validate the army-selection-to-battle flow and Easy/Normal AI behavior in a running browser.
+2. Resolve the player-unit HQ damage rules and implement them only after the user approves the design values.
+3. Improve combat presentation with casualty animation, projectiles, explosions and smoke.
+4. Revisit mobile camera/map scale and conduct real iPhone testing.

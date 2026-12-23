@@ -4,6 +4,18 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ## Current checkpoint — 2026-12-23
 
+### Latest milestone: Easy / Normal AI opponent
+- Added a deterministic AI controller that uses the same Supply balance and reinforcement queue as the player; it has no bonus income or hidden resources.
+- Easy AI purchases less frequently and sends at most one unit to respond to an immediate threat near its HQ. Its reinforcement choice favours the unit type it has least represented relative to the mirrored starting force.
+- Normal AI purchases more frequently and chooses counters to the player's current unit composition using the prototype counter triangle.
+- Both difficulties distribute units across objectives, prioritise neutral/player-owned or contested objectives, and keep uncontested friendly objectives at lower priority.
+- If player units enter the enemy HQ's defensive radius, the AI redirects only the nearest required defenders (within its difficulty limit) to respond.
+- Added Easy/Normal selection to the pre-match screen; Easy is the default.
+- AI decisions use existing proposed unit prices, preparation times and income. Those balance values remain untested.
+- Added deterministic tests for purchasing, counter selection, objective distribution, HQ defence limits and insufficient Supply.
+- CI verifies automated tests and the production build; no browser or physical iPhone runtime test has been performed.
+
+
 ### Latest milestone: pre-match army selection
 - Added a portrait-first army selection screen before the battle scene.
 - Player selects any mix of infantry (10), guns (16) and tanks (24) within a 70 Supply starting budget; any type may be zero and unused budget is discarded.
@@ -84,7 +96,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Added combat tests. CI initially exposed incorrect test assumptions; those were corrected, and the latest run passed.
 
 ### Immediate next task
-Implement Easy/Normal AI reinforcement decisions and strategic orders. Then verify the selection-to-battle flow in a running browser and review the portrait layout on an iPhone. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values because the user has not explicitly approved them. Keep proposed economy values, prices and prep times labelled untested.
+Validate the complete selection-to-battle flow and AI behavior in a running browser; review portrait layout and touch behavior on an iPhone. Then resolve player-unit HQ damage rules before implementing the full attack-the-HQ victory loop. Keep proposed economy values, prices and prep times labelled untested.
 
 ### Continuity instructions
 - User is new to RTS/game development; explain technical trade-offs in plain language and take responsibility for implementation details.
