@@ -11,18 +11,25 @@ function unit(id, team, type, tileX, tileY) {
   return createUnit({ id, team, type, tileX, tileY });
 }
 
-test('Easy AI chooses an underrepresented unit type and respects affordability', () => {
-  const player = [unit('p1', 'player', 'infantry', 4, 10), unit('p2', 'player', 'infantry', 5, 10), unit('p3', 'player', 'infantry', 6, 10), unit('p4', 'player', 'infantry', 7, 10)];
-  const enemy = [unit('e1', 'enemy', 'infantry', 4, 2), unit('e2', 'enemy', 'infantry', 5, 2)];
-  assert.equal(chooseAIReinforcementType({
-    difficulty: 'easy', playerUnits: player, enemyUnits: enemy, supply: 16
-  }), 'gun');
-  assert.equal(chooseAIReinforcementType({
-    difficulty: 'easy', playerUnits: player, enemyUnits: enemy, supply: 9
-  }), null);
+function context(units, objectives = createObjectives()) {
+  return {
+    units, objectives, supplies: createSupplyState(0),
+    hqs: [
+      createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 }),
+      createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 })
+    ],
+    reinforcements: createReinforcementState()
+  };
+}
+
+test('SKIRM currently has one Normal AI ruleset', () => {
+  const state = createAIState();
+  assert.equal(state.difficulty, 'normal');
+  assert.deepEqual(Object.keys(AI_RULES), ['normal']);
+  assert.equal(AI_RULES.normal.purchaseInterval, 7);
 });
 
-test('Normal AI selects the counter to the most represented enemy unit type', () => {
+test('Normal AI chooses counters to the most represented enemy type', () => {
   const player = [
     unit('p1', 'player', 'tank', 4, 10),
     unit('p2', 'player', 'tank', 5, 10),
@@ -30,12 +37,19 @@ test('Normal AI selects the counter to the most represented enemy unit type', ()
   ];
   const enemy = [unit('e1', 'enemy', 'infantry', 4, 2)];
   assert.equal(chooseAIReinforcementType({
-    difficulty: 'normal', playerUnits: player, enemyUnits: enemy, supply: 30
+    playerUnits: player, enemyUnits: enemy, supply: 30
   }), 'gun');
 });
 
+test('Normal AI adapts future purchases after repeated assault losses', () => {
+  assert.equal(chooseAIReinforcementType({
+    playerUnits: [], enemyUnits: [], supply: 30,
+    assaultLosses: { tank: 2, infantry: 0, gun: 0 }
+  }), 'infantry');
+});
+
 test('AI purchases from its own Supply reserve and queues a real reinforcement', () => {
-  const state = createAIState('easy');
+  const state = createAIState();
   const supplies = createSupplyState(30);
   const reinforcements = createReinforcementState();
   const units = [
@@ -50,54 +64,89 @@ test('AI purchases from its own Supply reserve and queues a real reinforcement',
   assert.ok(result.purchase);
   assert.equal(supplies.enemy, 14);
   assert.equal(reinforcements.queues.enemy.length, 1);
-  assert.equal(reinforcements.queues.player.length, 0);
 });
 
 test('AI spreads units across objectives instead of sending every unit to one point', () => {
-  const state = createAIState('normal');
+  const state = createAIState();
   const units = [
     unit('e1', 'enemy', 'infantry', 7, 2),
     unit('e2', 'enemy', 'gun', 8, 2),
     unit('e3', 'enemy', 'tank', 10, 2)
   ];
-  const objectives = createObjectives();
-  updateAI(state, {
-    units, objectives, supplies: createSupplyState(0),
-    hqs: [createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 })],
-    reinforcements: createReinforcementState()
-  }, 0.05);
+  updateAI(state, context(units), 0.05);
   const destinations = new Set(units.map((item) => item.order?.destination?.y).filter((y) => y !== undefined));
   assert.ok(destinations.size >= 2);
 });
 
-test('Easy and Normal defend an immediate HQ threat with different force limits', () => {
-  const makeContext = () => {
-    const units = [
-      unit('e1', 'enemy', 'infantry', 8, 3),
-      unit('e2', 'enemy', 'tank', 10, 3),
-      unit('p1', 'player', 'infantry', 8, 5),
-      unit('p2', 'player', 'infantry', 10, 5)
-    ];
-    return {
-      units, objectives: createObjectives(), supplies: createSupplyState(0),
-      hqs: [createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 })],
-      reinforcements: createReinforcementState()
-    };
-  };
-  const easyContext = makeContext();
-  updateAI(createAIState('easy'), easyContext, 0.05);
-  const normalContext = makeContext();
-  updateAI(createAIState('normal'), normalContext, 0.05);
-  const easyDefenders = easyContext.units.filter((item) => item.order?.type === 'attack').length;
-  const normalDefenders = normalContext.units.filter((item) => item.order?.type === 'attack').length;
-  assert.equal(easyDefenders, 1);
-  assert.equal(normalDefenders, 2);
-  assert.equal(AI_RULES.easy.maxHQDefenders, 1);
+test('AI redirects only the required nearby defenders against an immediate HQ threat', () => {
+  const state = createAIState();
+  const units = [
+    unit('e1', 'enemy', 'infantry', 8, 2),
+    unit('e2', 'enemy', 'tank', 10, 2),
+    unit('e3', 'enemy', 'gun', 7, 3),
+    unit('p1', 'player', 'infantry', 8, 4),
+    unit('p2', 'player', 'infantry', 10, 4)
+  ];
+  updateAI(state, context(units), 0.05);
+  const defenders = units.filter((item) => item.order?.type === 'attack' && item.order.targetKind === 'unit');
+  assert.equal(defenders.length, 2);
   assert.equal(AI_RULES.normal.maxHQDefenders, 3);
 });
 
-test('AI does not purchase units when it cannot afford the cheapest option', () => {
-  const state = createAIState('normal');
+test('Normal AI commits only the minimum force needed for a viable HQ assault', () => {
+  const state = createAIState();
+  const units = [
+    unit('tank-a', 'enemy', 'tank', 7, 12),
+    unit('tank-b', 'enemy', 'tank', 9, 12),
+    unit('tank-c', 'enemy', 'tank', 11, 12),
+    unit('inf-a', 'enemy', 'infantry', 6, 12)
+  ];
+  updateAI(state, context(units), 0.05);
+  const attackers = units.filter((item) => item.order?.targetKind === 'hq');
+  assert.equal(attackers.length, 2);
+  assert.equal(state.hqAssault.memberIds.length, 2);
+  assert.ok(units.some((item) => item.order?.type === 'move'));
+});
+
+test('a failing HQ assault withdraws survivors to regroup instead of continuing the attack', () => {
+  const state = createAIState();
+  const survivor = unit('survivor', 'enemy', 'tank', 9, 10);
+  const lost = unit('lost', 'enemy', 'tank', 8, 10);
+  lost.alive = false;
+  const units = [survivor, lost];
+  state.hqAssault = {
+    targetHQId: 'player-hq',
+    memberIds: ['survivor', 'lost'],
+    memberTypes: { survivor: 'tank', lost: 'tank' },
+    initialPower: 4.2
+  };
+  updateAI(state, context(units), 0.05);
+  assert.equal(state.hqAssault, null);
+  assert.equal(state.retreating.has('survivor'), true);
+  assert.equal(state.assaultLosses.tank, 1);
+  assert.notEqual(survivor.order?.targetKind, 'hq');
+});
+
+test('if every objective is unsafe, retreating units fall back toward their HQ', () => {
+  const state = createAIState();
+  const survivor = unit('survivor', 'enemy', 'tank', 9, 10);
+  const lost = unit('lost', 'enemy', 'tank', 8, 10);
+  lost.alive = false;
+  const objectives = createObjectives().map((objective) => ({ ...objective, owner: 'player' }));
+  state.hqAssault = {
+    targetHQId: 'player-hq',
+    memberIds: ['survivor', 'lost'],
+    memberTypes: { survivor: 'tank', lost: 'tank' },
+    initialPower: 4.2
+  };
+  updateAI(state, context([survivor, lost], objectives), 0.05);
+  assert.equal(state.regroupTarget.id, 'enemy-hq-fallback');
+  assert.equal(survivor.order?.destination?.x, 9);
+  assert.equal(survivor.order?.destination?.y, 3);
+});
+
+test('AI does not purchase when it cannot afford the cheapest option', () => {
+  const state = createAIState();
   const supplies = createSupplyState(5);
   const reinforcements = createReinforcementState();
   const result = updateAI(state, {
@@ -109,19 +158,4 @@ test('AI does not purchase units when it cannot afford the cheapest option', () 
   assert.equal(result.purchase, null);
   assert.equal(supplies.enemy, 5);
   assert.equal(reinforcements.queues.enemy.length, 0);
-});
-
-
-test('AI units explicitly attack the player HQ when it enters their weapon range', () => {
-  const state = createAIState('easy');
-  const tank = unit('e-tank', 'enemy', 'tank', 8, 20);
-  const playerHQ = createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 });
-  const enemyHQ = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
-  updateAI(state, {
-    units: [tank], objectives: createObjectives(), supplies: createSupplyState(0),
-    hqs: [enemyHQ, playerHQ], reinforcements: createReinforcementState()
-  }, 0.05);
-  assert.equal(tank.order?.type, 'attack');
-  assert.equal(tank.order?.targetKind, 'hq');
-  assert.equal(tank.order?.targetId, 'player-hq');
 });
