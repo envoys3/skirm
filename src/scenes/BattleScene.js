@@ -4,6 +4,7 @@ import { createUnit } from '../units/unit.js';
 import { issueGroupMoveOrder, resolveUnitSpacing, updateUnitMovement } from '../systems/movement.js';
 import { applyAnchoredZoom, applyPinchPan, calculateZoomLevels } from '../systems/cameraControls.js';
 import { issueAttackOrder } from '../systems/orders.js';
+import { updateCombat } from '../systems/combat.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -45,8 +46,11 @@ export default class BattleScene extends Phaser.Scene {
     const dt = Math.min(delta / 1000, 0.05);
     for (const unit of this.units) updateUnitMovement(unit, dt);
     resolveUnitSpacing(this.units);
+    updateCombat(this.units, dt);
     for (const unit of this.units) {
       unit.sprite.setPosition(unit.x * TILE_SIZE, unit.y * TILE_SIZE);
+      unit.sprite.setVisible(unit.alive);
+      if (unit.alive) unit.sprite.setScale(0.65 + 0.35 * (unit.hp / unit.maxHp));
     }
 
     if (this.selectedUnits.every((unit) => !unit.moving)) this.drawSelectedPaths();
@@ -73,16 +77,17 @@ export default class BattleScene extends Phaser.Scene {
     const friendlyStarts = [
       [6, 20], [7, 21], [8, 20], [9, 21], [10, 20], [11, 21]
     ];
+    const types = ['infantry', 'infantry', 'gun', 'tank', 'infantry', 'infantry'];
     this.units = friendlyStarts.map(([x, y], index) =>
-      this.makeUnit({ id: `player-${index + 1}`, team: 'player', tileX: x, tileY: y, color: COLORS.player })
+      this.makeUnit({ id: `player-${index + 1}`, team: 'player', tileX: x, tileY: y, type: types[index], color: COLORS.player })
     );
     this.units.push(this.makeUnit({
-      id: 'enemy-demo', team: 'enemy', tileX: 8, tileY: 3, color: COLORS.enemy
+      id: 'enemy-demo', team: 'enemy', tileX: 8, tileY: 18, type: 'tank', color: COLORS.enemy
     }));
   }
 
-  makeUnit({ id, team, tileX, tileY, color }) {
-    const unit = createUnit({ id, team, tileX, tileY });
+  makeUnit({ id, team, tileX, tileY, type = 'infantry', color }) {
+    const unit = createUnit({ id, team, tileX, tileY, type });
     unit.sprite = this.add.circle(
       unit.x * TILE_SIZE, unit.y * TILE_SIZE, TILE_SIZE * 0.28, color
     ).setStrokeStyle(2, 0xffffff).setDepth(10);
@@ -206,7 +211,7 @@ export default class BattleScene extends Phaser.Scene {
         if (target) {
           const issued = issueAttackOrder(this.selectedUnits, target);
           this.drawOrderIndicators();
-          this.statusText.setText(`Attack order assigned to ${issued} units. Combat system is next.`);
+          this.statusText.setText(`Attack order assigned to ${issued} units.`);
         } else {
           const tileX = Math.floor(end.x / TILE_SIZE);
           const tileY = Math.floor(end.y / TILE_SIZE);
