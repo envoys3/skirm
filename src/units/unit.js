@@ -1,10 +1,10 @@
 const UNIT_STATS = Object.freeze({
-  infantry: { maxHp: 100, range: 2, fireInterval: 1 },
-  gun: { maxHp: 140, range: 5, fireInterval: 2 },
-  tank: { maxHp: 260, range: 3, fireInterval: 1.5 }
+  infantry: { maxHp: 100, range: 2, fireInterval: 1, speed: 1.9 },
+  gun: { maxHp: 140, range: 5, fireInterval: 2, speed: 1.55 },
+  tank: { maxHp: 260, range: 3, fireInterval: 1.5, speed: 1.35 }
 });
 
-export function createUnit({ id, team, tileX, tileY, speed = 2.6, type = 'infantry', spawnProtectionSeconds = 0 }) {
+export function createUnit({ id, team, tileX, tileY, type = 'infantry', speed = UNIT_STATS[type].speed, spawnProtectionSeconds = 0 }) {
   const stats = UNIT_STATS[type];
   if (!stats) throw new Error(`Unknown unit type: ${type}`);
 
