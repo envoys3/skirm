@@ -36,7 +36,7 @@ export default class BattleScene extends Phaser.Scene {
 
   init(data) {
     this.startingComposition = mirrorComposition(data?.startingComposition ?? { infantry: 2, gun: 1, tank: 1 });
-    this.aiState = createAIState(data?.difficulty ?? 'easy');
+    this.aiState = createAIState('normal');
   }
 
   create() {
@@ -85,7 +85,7 @@ export default class BattleScene extends Phaser.Scene {
       units: this.units, objectives: this.objectives, supplies: this.supplies,
       hqs: this.hqs, reinforcements: this.reinforcements
     }, dt);
-    for (const unit of this.units) updateUnitMovement(unit, dt);
+    for (const unit of this.units) updateUnitMovement(unit, dt, this.units);
     resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
     const unitHQShots = updateUnitHQCombat(this.units, this.hqs, dt);
@@ -120,6 +120,7 @@ export default class BattleScene extends Phaser.Scene {
       unit.sprite.setPosition(x, y);
       unit.sprite.setVisible(unit.alive);
       unit.selectionRing.setPosition(x, y).setVisible(unit.alive && this.selectedUnits.includes(unit));
+      unit.blockedLabel.setPosition(x, y - 24).setVisible(unit.alive && unit.blocked);
     }
     this.drawHealthBars();
     this.drawCombatEffects(dt);
@@ -174,11 +175,15 @@ export default class BattleScene extends Phaser.Scene {
     unit.sprite = this.add.container(unit.x * TILE_SIZE, unit.y * TILE_SIZE, pieces).setDepth(10);
     unit.selectionRing = this.add.ellipse(unit.x * TILE_SIZE, unit.y * TILE_SIZE, TILE_SIZE * 0.9, TILE_SIZE * 0.9)
       .setStrokeStyle(2, COLORS.selection, 0.95).setDepth(9).setVisible(false);
+    unit.blockedLabel = this.add.text(unit.x * TILE_SIZE, unit.y * TILE_SIZE - 24, 'BLOCKED', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '8px', fontStyle: 'bold',
+      color: '#17212a', backgroundColor: '#f0c45c', padding: { x: 3, y: 2 }
+    }).setOrigin(0.5).setDepth(40).setVisible(false);
     return unit;
   }
 
   createHud() {
-    this.add.text(16, 16, `SKIRM V2 · ${this.aiState.difficulty.toUpperCase()} AI`, {
+    this.add.text(16, 16, 'SKIRM V2 · NORMAL AI', {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px',
       color: '#ffffff', backgroundColor: '#101820',
       padding: { x: 8, y: 6 }
