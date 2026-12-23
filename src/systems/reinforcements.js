@@ -57,12 +57,13 @@ export function updateReinforcements(state, units, deltaSeconds) {
   }
 
   const spawned = [];
+  const occupied = [...units];
   for (const team of ['player', 'enemy']) {
     const queue = state.queues[team];
     for (let index = 0; index < queue.length;) {
       const item = queue[index];
       if (item.remainingSeconds > 0) { index += 1; continue; }
-      const tile = getSpawnCandidates(team).find((candidate) => isValidSpawnTile(candidate, units));
+      const tile = getSpawnCandidates(team).find((candidate) => isValidSpawnTile(candidate, occupied));
       if (!tile) { index += 1; continue; }
       const [ready] = queue.splice(index, 1);
       const unit = {
@@ -71,7 +72,7 @@ export function updateReinforcements(state, units, deltaSeconds) {
         spawnProtectionSeconds: REINFORCEMENT_RULES.spawnProtectionSeconds
       };
       spawned.push(unit);
-      units.push({ id: ready.id, team: ready.team, type: ready.type, x: tile.x + 0.5, y: tile.y + 0.5, alive: true });
+      occupied.push({ id: ready.id, team: ready.team, type: ready.type, x: tile.x + 0.5, y: tile.y + 0.5, alive: true });
     }
   }
   return spawned;
