@@ -26,7 +26,7 @@ This document records the implementation state and engineering constraints. Upda
 - `src/scenes/ArmySelectionScene.js`: pre-match composition selection UI and transition to battle.
 - `src/systems/armySelection.js`: starting budget validation, composition mirroring and symmetric starting formations.
 - `src/systems/armySelection.test.js`: starting composition and formation tests.
-- `src/systems/ai.js`: Easy/Normal opponent purchasing, objective strategy and HQ threat response.
+- `src/systems/ai.js`: single Normal opponent purchasing, objective strategy, HQ defence, opportunistic HQ assaults, retreat/regroup and composition adaptation.
 - `src/systems/ai.test.js`: deterministic AI decision tests.
 
 - `src/main.js`: Phaser application bootstrap and input pointer configuration.
@@ -61,10 +61,13 @@ This document records the implementation state and engineering constraints. Upda
 - Starting composition is validated in a pure system module; AI starting composition mirrors the player's exact counts.
 - Starting formations use infantry forward, guns behind and tanks across the approaches, with the enemy formation mirrored 180 degrees.
 - Battle starts with 30 Supply reserve per side, separate from the starting army selection budget.
-- Easy/Normal AI uses its own 30 Supply reserve and the same queue, preparation and spawn rules as the player; no hidden income or free units.
-- Easy AI has a 12-second purchase cadence and sends at most one defender to an immediate HQ threat; Normal has a 7-second cadence, chooses counters to the player's composition and can send up to three defenders (limited to one per threat).
-- Both AI difficulties spread forces across objectives, prioritise neutral/player-held/contested points, and redirect only nearby defenders when the enemy HQ is under immediate threat.
-- Army selection screen allows Easy or Normal difficulty; Easy is the default.
+- Normal AI uses its own 30 Supply reserve and the same queue, preparation and spawn rules as the player; no hidden income or free units.
+- Normal AI has a 7-second purchase cadence, chooses counters to the player's composition, and can send up to three defenders against an immediate HQ threat (limited to one per threat).
+- Normal AI spreads forces across objectives and launches opportunistic HQ assaults only when its estimated force is sufficient; it commits a minimum viable group while the remaining army continues other tasks.
+- If an assault becomes unviable, the AI withdraws, regroups at a safe friendly objective or defensive position, redirects if that position becomes unsafe, and falls back toward its HQ if no safe objective exists.
+- Retreating units continue moving toward their regroup point and may defend themselves against nearby attackers without deliberately kiting.
+- The AI records enemy unit types responsible for assault losses and biases future reinforcement purchases toward counters after repeated evidence.
+- Army selection has no difficulty selector; Normal is the only opponent for this release.
 
 - Open Front 18×24 map in the prototype.
 - A* routing using PathFinding.js; each search creates a fresh grid because pathfinding mutates node state.
@@ -77,14 +80,15 @@ This document records the implementation state and engineering constraints. Upda
 - Combat data and deterministic combat tick:
   - infantry/gun/tank HP, weapon ranges and fire intervals;
   - damage matchup table;
-  - designated target preference when in range;
+  - designated target priority, then nearest eligible target after destruction;
   - bounded local target acquisition;
-  - movement pause/resume around local engagements;
+  - movement pause/resume around local engagements, including self-defence during HQ assaults;
   - two-second gun deploy/pack-up states.
 - Unit simulation includes alive/HP and combat state fields.
 - HQ simulation: 1500 HP each, 5-tile defensive range, 1.5-second firing interval and class-specific damage.
 - Explicit HQ assault orders: infantry deal 5 damage/1 second, guns 10 damage/2 seconds, tanks 40 damage/1.5 seconds. These are the approved first prototype values.
-- Units must be within their own weapon range to damage a designated enemy HQ; attack orders hold position rather than chase. Guns deploy for two seconds before firing.
+- Explicit HQ attack orders automatically path to a reachable firing position within the unit's own weapon range, then stop and fire; HQ tiles remain blocked. Guns deploy for two seconds before firing.
+- Units on an HQ assault order can engage nearby enemy units and resume their HQ approach after combat.
 - Spawn-protected units cannot damage HQs. AI explicitly attacks the player HQ when in range.
 - HQ automatically targets the nearest enemy unit in range; HQ destruction resolves victory/defeat immediately (simultaneous destruction is a draw).
 - Scene renders distinct infantry (five small soldier figures), gun and tank silhouettes.
@@ -121,11 +125,11 @@ This document records the implementation state and engineering constraints. Upda
 - Reinforcement purchase queue, proposed costs/prep times, full pre-spawn cancellation refund, multiple HQ-adjacent spawn slots and retry-when-blocked behavior are implemented.
 - Player can purchase infantry/guns/tanks from the HUD; each visible queued item can be tapped to cancel for a full refund.
 - Spawned reinforcements receive five seconds of protection, can move, and cannot deal or receive damage during protection.
-- Player units can designate enemy HQs with the existing swipe-to-attack gesture. Only explicitly ordered units attack an HQ; ordinary target acquisition remains focused on enemy units.
+- Player units can designate enemy HQs with the existing swipe-to-attack gesture. Only explicitly ordered units attack an HQ; ordinary target acquisition remains focused on enemy units. HQ attack orders approach firing range automatically.
 - AI is deterministic and uses simple heuristics; it is not yet a sophisticated opponent and has not been playtested for difficulty balance. Its cadence/defender limits are initial tuning values, not approved final balance.
 - Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
 - Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
-- No robust dynamic traffic/deadlock/obstacle avoidance or automatic repathing.
+- Movement waits when another living unit blocks the next movement step; it preserves the original path, resumes when clear and shows a BLOCKED label after two seconds. No automatic detours or repathing are performed; prolonged mutual deadlocks remain possible.
 - Camera initial fit behavior is prototype-only; revisit to ensure the map is not permanently shrunk to fit a phone.
 - No physical iPhone/browser test has been performed.
 - CI verifies automated Node tests and Vite build, not runtime visual correctness or real-device touch behavior.
@@ -142,6 +146,6 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Next implementation priorities
 
-1. Validate the selection-to-battle flow, HQ assault and Easy/Normal AI behavior in a running browser.
-2. Improve combat presentation with casualty animation, projectiles, explosions and smoke.
-3. Revisit mobile camera/map scale and conduct real iPhone testing.
+1. Validate the selection-to-battle flow, HQ assault/retreat cycle and blocked-unit behaviour in a running browser.
+2. Revisit mobile camera/map scale and conduct real iPhone testing.
+3. Improve combat presentation with casualty animation, projectiles, explosions and smoke.
