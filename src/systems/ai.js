@@ -225,7 +225,10 @@ function beginRetreat(state, units, objectives, playerHQ) {
   if (!assault) return 0;
   const survivors = units.filter((unit) => assault.memberIds.includes(unit.id) && unit.alive);
   for (const [id, type] of Object.entries(assault.memberTypes)) {
-    if (!units.some((unit) => unit.id === id && unit.alive)) state.assaultLosses[type] += 1;
+    const lostUnit = units.find((unit) => unit.id === id);
+    if (lostUnit && !lostUnit.alive && lostUnit.lastKilledByType) {
+      state.assaultLosses[lostUnit.lastKilledByType] += 1;
+    }
   }
   for (const unit of survivors) state.retreating.set(unit.id, unit.type);
   state.hqAssault = null;
