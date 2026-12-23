@@ -2,6 +2,20 @@
 
 Use this file as the concise checkpoint when continuing in a new conversation. Add newest entries at the top.
 
+## Latest milestone — Normal AI assault cycle and movement congestion
+
+- Removed Easy/Hard selection; the first release now uses one Normal AI ruleset.
+- Normal AI still purchases through the shared Supply/reinforcement system and continues objective assignments while assessing HQ assault opportunities.
+- AI estimates the force needed against nearby HQ defenders, commits only the minimum selected group, and leaves the rest of its army on other battlefield tasks.
+- When an assault becomes unviable, survivors withdraw to a safe friendly objective/defensive position; the AI redirects if it becomes unsafe and falls back toward its HQ if no safe objective remains.
+- Retreating units keep moving toward the regroup point and may engage nearby enemies under normal combat rules; they do not deliberately kite or chase.
+- Regrouped units wait until sufficient strength is assembled before another assault. Repeated losses record the enemy unit types responsible and bias future purchases toward counters.
+- Explicit HQ attack orders now automatically path to a reachable position within the unit's weapon range and stop to fire. HQ tiles remain impassable. HQ assault units can defend themselves against nearby enemies and resume their HQ approach afterwards.
+- Combat now prioritises a designated target, then automatically switches to the nearest eligible enemy after that target is destroyed.
+- Movement waits when another living unit blocks the next movement step, preserves the original route, resumes when clear and shows a small BLOCKED label after two seconds. No automatic rerouting is used.
+- Automated tests have been added for HQ approach, target fallback, HQ assault self-defence, measured AI assaults, retreat/regroup, adaptation and blocked movement. CI status is recorded below after the latest run completes.
+- Browser rendering and physical iPhone behaviour remain unverified.
+
 ## Current checkpoint — 2026-12-23
 
 ### Latest milestone: HQ assault and destruction damage
