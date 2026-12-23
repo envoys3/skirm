@@ -5,6 +5,7 @@ import { issueGroupMoveOrder, resolveUnitSpacing, updateUnitMovement } from '../
 import { applyAnchoredZoom, applyPinchPan, calculateZoomLevels } from '../systems/cameraControls.js';
 import { issueAttackOrder } from '../systems/orders.js';
 import { updateCombat } from '../systems/combat.js';
+import { createHQ, getMatchResult, updateHQCombat } from '../systems/hq.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -35,6 +36,11 @@ export default class BattleScene extends Phaser.Scene {
     this.combatEffectsGraphics = this.add.graphics().setDepth(18);
     this.combatEffects = [];
     this.drawMap();
+    this.hqs = [
+      createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 }),
+      createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 })
+    ];
+    this.matchResult = null;
     this.createDemoUnits();
     this.input.on('pointerdown', (pointer) => this.handlePointerDown(pointer));
     this.input.on('pointerup', (pointer) => this.handlePointerUp(pointer));
@@ -46,11 +52,20 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
+    if (this.matchResult) return;
     const dt = Math.min(delta / 1000, 0.05);
     for (const unit of this.units) updateUnitMovement(unit, dt);
     resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
-    for (const shot of shots) this.addCombatEffect(shot);
+    const hqShots = updateHQCombat(this.hqs, this.units, dt);
+    for (const shot of [...shots, ...hqShots]) this.addCombatEffect(shot);
+    this.matchResult = getMatchResult(this.hqs);
+    if (this.matchResult) {
+      const message = this.matchResult === 'draw' ? 'DRAW · BOTH HQs DESTROYED'
+        : this.matchResult === 'player' ? 'VICTORY · ENEMY HQ DESTROYED'
+        : 'DEFEAT · YOUR HQ DESTROYED';
+      this.statusText.setText(message);
+    }
     for (const unit of this.units) {
       const x = unit.x * TILE_SIZE;
       const y = unit.y * TILE_SIZE;
@@ -278,8 +293,9 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   addCombatEffect(shot) {
-    const attacker = this.units.find((unit) => unit.id === shot.attackerId);
-    const target = this.units.find((unit) => unit.id === shot.targetId);
+    const allEntities = [...this.units, ...this.hqs];
+    const attacker = allEntities.find((unit) => unit.id === shot.attackerId);
+    const target = allEntities.find((unit) => unit.id === shot.targetId);
     if (!attacker || !target) return;
     this.combatEffects.push({
       fromX: attacker.x * TILE_SIZE, fromY: attacker.y * TILE_SIZE,
@@ -306,6 +322,15 @@ export default class BattleScene extends Phaser.Scene {
         this.healthGraphics.fillStyle(0xffd166, 1);
         this.healthGraphics.fillCircle(x + 15, y - 5, 2.5);
       }
+    }    for (const hq of this.hqs) {
+      const x = hq.x * TILE_SIZE;
+      const y = hq.y * TILE_SIZE - TILE_SIZE * 0.9;
+      const width = 64;
+      const ratio = Phaser.Math.Clamp(hq.hp / hq.maxHp, 0, 1);
+      this.healthGraphics.fillStyle(0x101820, 0.95);
+      this.healthGraphics.fillRoundedRect(x - width / 2 - 1, y - 2, width + 2, 7, 2);
+      this.healthGraphics.fillStyle(ratio > 0.6 ? 0x65d68a : ratio > 0.3 ? 0xf0c45c : 0xef7777, 1);
+      this.healthGraphics.fillRoundedRect(x - width / 2, y - 1, width * ratio, 5, 1);
     }
   }
 
