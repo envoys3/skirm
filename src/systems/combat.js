@@ -48,7 +48,7 @@ export function updateCombat(units, deltaSeconds) {
   const shots = [];
 
   for (const unit of units) {
-    if (!unit.alive || unit.spawnProtected) continue;
+    if (!unit.alive || unit.spawnProtected || unit.order?.targetKind === 'hq') continue;
 
     const target = chooseTarget(unit, units);
     if (!target) {

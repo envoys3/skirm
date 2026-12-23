@@ -3,7 +3,7 @@ export function issueAttackOrder(units, target) {
   for (const unit of units) {
     unit.path = [];
     unit.moving = false;
-    unit.order = { type: 'attack', targetId: target.id };
+    unit.order = { type: 'attack', targetId: target.id, targetKind: target.entityType === 'hq' ? 'hq' : 'unit' };
   }
   return units.length;
 }

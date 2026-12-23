@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createUnit } from '../units/unit.js';
-import { createHQ, updateHQCombat, getMatchResult, getTimeoutResult, HQ_RULES } from './hq.js';
+import { createHQ, updateHQCombat, updateUnitHQCombat, getMatchResult, getTimeoutResult, HQ_RULES } from './hq.js';
+import { issueAttackOrder } from './orders.js';
 
 test('HQ starts with the agreed 1500 health and fires at nearest enemy in range', () => {
   const hq = createHQ({ id: 'player-hq', team: 'player', x: 9, y: 23 });
@@ -58,4 +59,51 @@ test('HQ weapons cannot damage spawn-protected reinforcements', () => {
   const protectedEnemy = createUnit({ id: 'protected', team: 'enemy', tileX: 9, tileY: 19, spawnProtectionSeconds: 5 });
   assert.deepEqual(updateHQCombat([hq], [protectedEnemy], 2), []);
   assert.equal(protectedEnemy.hp, protectedEnemy.maxHp);
+});
+
+
+test('player units deal the approved prototype damage to an explicitly designated enemy HQ', () => {
+  const hq = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
+  const infantry = createUnit({ id: 'inf', team: 'player', tileX: 9, tileY: 3, type: 'infantry' });
+  const gun = createUnit({ id: 'gun', team: 'player', tileX: 9, tileY: 5, type: 'gun' });
+  const tank = createUnit({ id: 'tank', team: 'player', tileX: 9, tileY: 3, type: 'tank' });
+  issueAttackOrder([infantry], hq);
+  issueAttackOrder([gun], hq);
+  issueAttackOrder([tank], hq);
+  const shots = updateUnitHQCombat([infantry, gun, tank], [hq], 0.01);
+  assert.deepEqual(shots.map((shot) => shot.damage), [5, 10, 40]);
+  assert.equal(hq.hp, 1445);
+  assert.deepEqual([infantry.attackCooldown, gun.attackCooldown, tank.attackCooldown], [1, 2, 1.5]);
+});
+
+test('HQ assault respects weapon range and attack orders do not chase', () => {
+  const hq = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
+  const infantry = createUnit({ id: 'inf', team: 'player', tileX: 9, tileY: 5, type: 'infantry' });
+  issueAttackOrder([infantry], hq);
+  assert.deepEqual(updateUnitHQCombat([infantry], [hq], 1), []);
+  assert.equal(hq.hp, hq.maxHp);
+  assert.equal(infantry.moving, false);
+});
+
+test('HQ assault uses normal cooldowns and requires two seconds of gun deployment', () => {
+  const hq = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
+  const gun = createUnit({ id: 'gun', team: 'player', tileX: 9, tileY: 5, type: 'gun' });
+  issueAttackOrder([gun], hq);
+  assert.deepEqual(updateUnitHQCombat([gun], [hq], 1), []);
+  assert.equal(gun.deploymentState, 'deploying');
+  assert.deepEqual(updateUnitHQCombat([gun], [hq], 0.99), []);
+  assert.equal(updateUnitHQCombat([gun], [hq], 0.02)[0].damage, 10);
+  assert.deepEqual(updateUnitHQCombat([gun], [hq], 0.1), []);
+  assert.equal(hq.hp, 1490);
+});
+
+test('spawn-protected units cannot damage an HQ and dead HQs cannot be attacked', () => {
+  const hq = createHQ({ id: 'enemy-hq', team: 'enemy', x: 9, y: 1 });
+  const tank = createUnit({ id: 'tank', team: 'player', tileX: 9, tileY: 3, type: 'tank', spawnProtectionSeconds: 5 });
+  issueAttackOrder([tank], hq);
+  assert.deepEqual(updateUnitHQCombat([tank], [hq], 1), []);
+  assert.equal(hq.hp, 1500);
+  hq.alive = false;
+  tank.spawnProtected = false;
+  assert.deepEqual(updateUnitHQCombat([tank], [hq], 1), []);
 });
