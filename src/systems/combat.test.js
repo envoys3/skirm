@@ -96,3 +96,12 @@ test('unit health is initialized from its class', () => {
   assert.equal(createUnit({ id: 't', team: 'p', tileX: 0, tileY: 0, type: 'tank' }).hp, 260);
   assert.equal(COMBAT_RULES.gunDeploySeconds, 2);
 });
+
+test('spawn-protected units cannot deal or receive combat damage', () => {
+  const protectedPlayer = createUnit({ id: 'protected-player', team: 'player', tileX: 1, tileY: 1, spawnProtectionSeconds: 5 });
+  const enemy = createUnit({ id: 'enemy', team: 'enemy', tileX: 2, tileY: 1 });
+  const protectedEnemy = createUnit({ id: 'protected-enemy', team: 'enemy', tileX: 3, tileY: 1, spawnProtectionSeconds: 5 });
+  assert.deepEqual(updateCombat([protectedPlayer, enemy, protectedEnemy], 0.1), []);
+  assert.equal(enemy.hp, enemy.maxHp);
+  assert.equal(protectedEnemy.hp, protectedEnemy.maxHp);
+});
