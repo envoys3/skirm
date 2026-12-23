@@ -45,3 +45,13 @@ export function getMatchResult(hqs) {
   if (living.length === 0) return 'draw';
   return living[0].team;
 }
+
+export function getTimeoutResult(hqs) {
+  const destructionResult = getMatchResult(hqs);
+  if (destructionResult) return destructionResult;
+  const [first, second] = hqs;
+  const firstHealth = first.hp / first.maxHp;
+  const secondHealth = second.hp / second.maxHp;
+  if (Math.abs(firstHealth - secondHealth) < 1e-9) return 'draw';
+  return firstHealth > secondHealth ? first.team : second.team;
+}
