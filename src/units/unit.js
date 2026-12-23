@@ -27,7 +27,10 @@ export function createUnit({ id, team, tileX, tileY, speed = 2.6, type = 'infant
     deploymentState: type === 'gun' ? 'packed' : null,
     deploymentTimer: 0,
     spawnProtected: spawnProtectionSeconds > 0,
-    spawnProtectionRemaining: Math.max(0, spawnProtectionSeconds)
+    spawnProtectionRemaining: Math.max(0, spawnProtectionSeconds),
+    blockedSeconds: 0,
+    blocked: false,
+    hqApproachTargetId: null
   };
 }
 
