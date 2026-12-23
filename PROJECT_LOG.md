@@ -4,6 +4,14 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 
 ## Current checkpoint — 2026-12-23
 
+### Latest milestone: Supply economy foundation
+- Added per-team Supply balances, starting at the proposed 30 reserve.
+- Added proposed passive income of 3 Supply/minute and objective income of 2.5 Supply/minute per owned uncontested objective.
+- Added kill rewards at the proposed 30% of defeated unit purchase cost (infantry 3, gun 5, tank 7).
+- Objective income stops while an enemy unit is present in the capture zone; ownership remains unchanged.
+- Integrated kill rewards and income into the battle scene and added a player Supply HUD counter.
+- Economy rates remain proposed and have not been balance-tested.
+
 ### Latest milestone: objective capture
 - Added the three central objectives at the approved map positions.
 - Implemented radius-two presence capture, with any unit type/counting equally and a fixed ten-second capture duration.
@@ -54,7 +62,7 @@ Use this file as the concise checkpoint when continuing in a new conversation. A
 - Added combat tests. CI initially exposed incorrect test assumptions; those were corrected, and the latest run passed.
 
 ### Immediate next task
-Implement Supply income accumulation using the already proposed economy rates, clearly label these values as untested balance proposals, then build reinforcement purchasing/queue/spawn behavior. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values because the user has not explicitly approved them. Do not jump ahead into unrelated redesign or re-open already settled decisions without a concrete reason.
+Implement reinforcement purchasing, simultaneous prep timers, cancellation/refunds and protected HQ-area spawning. The pre-match 70-Supply army selection screen and AI mirrored starting composition can follow. Player-unit HQ damage remains a separate unresolved balance decision; do not silently adopt the previously suggested values because the user has not explicitly approved them. Keep proposed economy values labelled untested.
 
 ### Continuity instructions
 - User is new to RTS/game development; explain technical trade-offs in plain language and take responsibility for implementation details.
