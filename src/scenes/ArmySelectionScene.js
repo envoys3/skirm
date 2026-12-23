@@ -17,7 +17,6 @@ export default class ArmySelectionScene extends Phaser.Scene {
   constructor() {
     super('ArmySelectionScene');
     this.composition = createEmptyComposition();
-    this.difficulty = 'easy';
     this.controls = [];
   }
 
@@ -60,12 +59,6 @@ export default class ArmySelectionScene extends Phaser.Scene {
       return { type: row.type, label, detail, minus, count, plus };
     });
 
-    this.difficultyLabel = this.add.text(0, 0, 'OPPONENT DIFFICULTY', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '10px', fontStyle: 'bold',
-      color: '#aebdc2', letterSpacing: 1
-    }).setOrigin(0.5);
-    this.easyButton = this.makeButton('EASY', () => this.setDifficulty('easy'), '#8a6b24', 13);
-    this.normalButton = this.makeButton('NORMAL', () => this.setDifficulty('normal'), '#263746', 13);
     this.startButton = this.makeButton('DEPLOY ARMY  →', () => this.startBattle(), '#8a6b24', 18);
     this.scale.on('resize', () => this.layout());
     this.refresh();
@@ -83,15 +76,6 @@ export default class ArmySelectionScene extends Phaser.Scene {
     });
     this.controls.push(button);
     return button;
-  }
-
-  setDifficulty(difficulty) {
-    this.difficulty = difficulty === 'normal' ? 'normal' : 'easy';
-    this.easyButton.setStyle({ backgroundColor: this.difficulty === 'easy' ? '#8a6b24' : '#263746' });
-    this.normalButton.setStyle({ backgroundColor: this.difficulty === 'normal' ? '#8a6b24' : '#263746' });
-    this.statusText.setText(this.difficulty === 'easy'
-      ? 'Easy · slower decisions and a smaller HQ defence force.'
-      : 'Normal · faster counter-unit purchases and stronger HQ defence.');
   }
 
   changeUnit(type, amount) {
@@ -128,9 +112,7 @@ export default class ArmySelectionScene extends Phaser.Scene {
     this.subtitle.setPosition(width / 2, height * 0.225);
     this.budgetText.setPosition(width / 2, height * 0.315);
     this.hintText.setPosition(width / 2, height * 0.37);
-    this.difficultyLabel.setPosition(width / 2, height * 0.405);
-    this.easyButton.setPosition(width * 0.42, height * 0.445);
-    this.normalButton.setPosition(width * 0.64, height * 0.445);
+    
     this.rows.forEach((row, index) => {
       const y = height * (0.47 + index * 0.12);
       row.label.setPosition(width * 0.14, y - 9);
@@ -149,6 +131,6 @@ export default class ArmySelectionScene extends Phaser.Scene {
       this.statusText.setText('Choose at least one starting unit.');
       return;
     }
-    this.scene.start('BattleScene', { startingComposition: { ...this.composition }, difficulty: this.difficulty });
+    this.scene.start('BattleScene', { startingComposition: { ...this.composition } });
   }
 }
