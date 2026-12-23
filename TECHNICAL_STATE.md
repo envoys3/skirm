@@ -100,10 +100,15 @@ This document records the implementation state and engineering constraints. Upda
 
 ## Important implementation behavior
 
+- Battle HUD now has a fixed top-left PAUSE control. Pause freezes the simulation and match timer; the menu offers Resume and Quit Match, with a second confirmation before abandoning the battle.
+- Match completion now opens a full-screen results overlay showing Victory/Defeat/Draw, the result reason, both HQ health values and time remaining; Play Again returns to army selection.
+- The results overlay and pause menu are implemented in code but have not yet been run through a browser/device playtest.
+
 - The initial army selection screen requires at least one unit before deployment.
 - Selection screen values use the currently proposed, unbalanced unit costs: infantry 10, gun 16, tank 24.
 
-- Unit movement speed currently defaults to 2.6 tiles/sec.
+- Unit movement now uses class-specific prototype speeds: infantry 1.9, gun 1.55, tank 1.35 tiles/sec. These are initial tuning values and need playtesting.
+- The battle loop no longer runs the separate per-frame spacing correction after path movement; that correction could push moving units away from their waypoints and contribute to visible stuttering. Units still wait when another living unit blocks the next step, then resume the same path when clear.
 - Scene caps frame delta to 0.05 seconds.
 - Pathfinding path excludes the start tile.
 - Combat is simulation-side, not yet a complete presentation layer.
