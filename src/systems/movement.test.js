@@ -126,7 +126,7 @@ test('attack orders store the designated target and stop the previous move', () 
   a.moving = true;
   assert.equal(issueAttackOrder([a, b], target), 2);
   for (const unit of [a, b]) {
-    assert.deepEqual(unit.order, { type: 'attack', targetId: 'enemy-target' });
+    assert.deepEqual(unit.order, { type: 'attack', targetId: 'enemy-target', targetKind: 'unit' });
     assert.equal(unit.moving, false);
     assert.deepEqual(unit.path, []);
   }

@@ -1,3 +1,5 @@
+import { UNIT_STATS } from '../units/unit.js';
+
 export const HQ_RULES = Object.freeze({
   maxHp: 1500,
   range: 5,
