@@ -171,7 +171,7 @@ function fallbackRegroupPoint() {
   return { id: 'enemy-hq-fallback', x: 9.5, y: 3.5, tileX: 9, tileY: 3 };
 }
 
-function issueRegroupOrders(state, units, objectives) {
+function issueRegroupOrders(state, units, objectives, playerHQ) {
   const retreaters = units.filter((unit) =>
     unit.alive && unit.team === 'enemy' && state.retreating.has(unit.id)
   );
@@ -203,7 +203,6 @@ function issueRegroupOrders(state, units, objectives) {
   const target = state.regroupTarget;
   let ordersIssued = 0;
   for (const unit of retreaters) {
-    if (unit.combatTargetId) continue;
     const nearTarget = Math.hypot(unit.x - target.x, unit.y - target.y) <= 1.25;
     if (!nearTarget && !isMovingTo(unit, target.tileX, target.tileY)) {
       if (issueMoveOrder(unit, target.tileX, target.tileY)) ordersIssued += 1;
@@ -213,7 +212,6 @@ function issueRegroupOrders(state, units, objectives) {
   // Regrouped units wait at the safe point until their combined strength is viable.
   const assembled = retreaters.filter((unit) => distance(unit, target) <= 2.8);
   const assembledPower = assembled.reduce((sum, unit) => sum + unitPower(unit), 0);
-  const playerHQ = units._playerHQ;
   const required = playerHQ ? getAssaultRequirement(playerHQ, units) : Infinity;
   if (assembledPower >= required) {
     for (const unit of assembled) state.retreating.delete(unit.id);
@@ -222,7 +220,7 @@ function issueRegroupOrders(state, units, objectives) {
   return ordersIssued;
 }
 
-function beginRetreat(state, units, objectives) {
+function beginRetreat(state, units, objectives, playerHQ) {
   const assault = state.hqAssault;
   if (!assault) return 0;
   const survivors = units.filter((unit) => assault.memberIds.includes(unit.id) && unit.alive);
@@ -231,7 +229,7 @@ function beginRetreat(state, units, objectives) {
   }
   for (const unit of survivors) state.retreating.set(unit.id, unit.type);
   state.hqAssault = null;
-  return issueRegroupOrders(state, units, objectives);
+  return issueRegroupOrders(state, units, objectives, playerHQ);
 }
 
 function manageHQAssault(state, units, objectives, playerHQ, defenders) {
@@ -247,7 +245,7 @@ function manageHQAssault(state, units, objectives, playerHQ, defenders) {
   const remainingPower = survivors.reduce((sum, unit) => sum + unitPower(unit), 0);
   const requirement = getAssaultRequirement(playerHQ, units);
   if (remainingPower < assault.initialPower * 0.55 || remainingPower < requirement * 0.65) {
-    return { active: false, ordersIssued: beginRetreat(state, units, objectives) };
+    return { active: false, ordersIssued: beginRetreat(state, units, objectives, playerHQ) };
   }
   return { active: true, ordersIssued: 0 };
 }
@@ -314,11 +312,8 @@ export function updateAI(state, { units, objectives, supplies, hqs, reinforcemen
   const playerHQ = hqs.find((hq) => hq.team === 'player' && hq.alive);
   const threats = getImmediateHQThreats(hqs, units);
   const defenders = issueDefenceOrders(units, threats);
-  const unitsWithHQ = units;
-  Object.defineProperty(unitsWithHQ, '_playerHQ', { value: playerHQ, configurable: true });
-
-  let ordersIssued = defenders.size;
-  ordersIssued += issueRegroupOrders(state, units, objectives);
+    let ordersIssued = defenders.size;
+  ordersIssued += issueRegroupOrders(state, units, objectives, playerHQ);
 
   const assaultResult = manageHQAssault(state, units, objectives, playerHQ, defenders);
   ordersIssued += assaultResult.ordersIssued;
