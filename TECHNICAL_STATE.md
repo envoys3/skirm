@@ -1,0 +1,109 @@
+# SKIRM V2 — Technical State and Architecture
+
+This document records the implementation state and engineering constraints. Update it after meaningful code changes and verification.
+
+## Repository and branch safety
+
+- Repository: https://github.com/envoys3/skirm
+- V1 published page: https://envoys3.github.io/skirm/
+- V1 remains on `main`; do not modify or deploy over it.
+- V2 work is isolated on branch `v2`.
+- Do not publish V2 to the V1 GitHub Pages site until an explicit deployment plan protects the existing V1.
+- Project is an early prototype, not yet a complete playable RTS.
+
+## Stack
+
+- Phaser 4.3.0
+- JavaScript ES modules
+- Vite
+- PathFinding.js 0.4.18
+- Node.js test runner
+- GitHub Actions workflow: `.github/workflows/v2-build.yml`
+- Vite base path: `/skirm/` for the GitHub Pages project site.
+
+## Main source layout
+
+- `src/main.js`: Phaser application bootstrap and input pointer configuration.
+- `src/style.css`: page and game UI styling.
+- `src/map/mapData.js`: tile map and map definitions.
+- `src/systems/pathfinding.js`: A* grid routing.
+- `src/systems/movement.js`: movement and group destination assignment.
+- `src/systems/movement.test.js`: movement and camera/order tests.
+- `src/systems/cameraControls.js`: zoom presets, clamping, anchored zoom and pinch pan math.
+- `src/systems/orders.js`: move/attack order helpers.
+- `src/systems/combat.js`: deterministic combat simulation.
+- `src/systems/combat.test.js`: combat rule tests.
+- `src/units/unit.js`: logical unit construction and initial class stats.
+- `src/scenes/BattleScene.js`: Phaser battle scene, input, rendering and system integration.
+- `index.html`: Vite entry page.
+- `vite.config.js`: Vite config.
+- `package.json`: scripts and dependencies.
+- `.github/workflows/v2-build.yml`: CI install, test and build.
+
+## Implemented and verified
+
+- Open Front 18×24 map in the prototype.
+- A* routing using PathFinding.js; each search creates a fresh grid because pathfinding mutates node state.
+- Diagonal movement with corner-cutting prevention.
+- Group move orders assign distinct nearby reachable destination slots.
+- Movement interpolation and local spacing correction; exact-overlap separation is deterministic.
+- Automated routing benchmarks/tests include 30, 50 and 80 logical units.
+- Tap select, drag-box select, swipe-to-ground move orders and swipe-to-enemy attack designation.
+- Camera strategic/command/tactical zoom presets, pinch zoom and two-finger pan math.
+- Combat data and deterministic combat tick:
+  - infantry/gun/tank HP, weapon ranges and fire intervals;
+  - damage matchup table;
+  - designated target preference when in range;
+  - bounded local target acquisition;
+  - movement pause/resume around local engagements;
+  - two-second gun deploy/pack-up states.
+- Unit simulation includes alive/HP and combat state fields.
+- Latest verified commit at time of writing: `edd6b2a9ec1a95ea3af51fc376644a61233a5e08`.
+- Latest verified GitHub Actions run: https://github.com/envoys3/skirm/actions/runs/51297834234
+- That run completed successfully: automated tests and production build passed.
+
+## Important implementation behavior
+
+- Unit movement speed currently defaults to 2.6 tiles/sec.
+- Scene caps frame delta to 0.05 seconds.
+- Pathfinding path excludes the start tile.
+- Combat is simulation-side, not yet a complete presentation layer.
+- Attack orders hold position and do not chase a target outside range.
+- Combat target acquisition is bounded to current weapon range.
+- Unit visuals currently use a simple scale change to reflect health; this is placeholder presentation, not final health bars/casualty animation.
+- Demo scene currently contains six friendly test units (mixed types) and one enemy tank.
+- Phaser rendering/input is integrated in `BattleScene.js`; simulation systems should remain testable as pure modules wherever practical.
+
+## Known limitations / not yet implemented
+
+- No full playable match loop yet.
+- No objective capture logic or Supply economy.
+- No reinforcement purchase queue, spawning or spawn protection.
+- No HQ health/damage/destruction logic.
+- No full AI opponent.
+- No final squad-of-five soldier visuals or casualty rendering.
+- No final weapon effects, projectiles, impact effects, explosions, smoke or polished health bars.
+- No robust dynamic traffic/deadlock/obstacle avoidance or automatic repathing.
+- Camera initial fit behavior is prototype-only; revisit to ensure the map is not permanently shrunk to fit a phone.
+- No physical iPhone/browser test has been performed.
+- CI verifies automated Node tests and Vite build, not runtime visual correctness or real-device touch behavior.
+
+## Engineering rules
+
+- Keep gameplay simulation separate from Phaser presentation where practical.
+- Add deterministic unit tests for game rules and edge cases.
+- Do not claim runtime/device testing from a successful production build.
+- Run the GitHub Actions workflow after meaningful code changes and inspect the latest run before reporting success.
+- Keep docs in sync with the actual code and label untested values clearly.
+- Do not silently change agreed design values.
+- Preserve V1 `main`; all current development goes to `v2`.
+
+## Next implementation priorities
+
+1. Improve combat presentation: clear team/unit silhouettes, health display, muzzle/impact feedback and readable attack states.
+2. Validate target selection, attack/move override and gun deployment behavior in the running scene.
+3. Implement HQ health, HQ weapons and destruction/victory handling.
+4. Implement objective presence, contest, capture-pause/resume and ownership rules.
+5. Implement Supply income and reinforcement queue/spawn behavior.
+6. Implement AI and full match loop.
+7. Revisit mobile camera/map scale and conduct real iPhone testing.
