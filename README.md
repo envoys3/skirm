@@ -30,14 +30,18 @@ npm run preview
 
 ## Current status
 
-The V2 movement prototype now includes:
+The V2 prototype now includes:
 
 - The agreed 18×24 Open Front map
 - A* routing around impassable rocks and HQ tiles
-- Six friendly test units and one enemy marker
+- Six friendly test units and one nearby enemy tank for combat testing
 - Tap-to-select individual units and drag-box multi-selection
 - Swipe from a friendly unit to ground for a move order
-- Swipe from a friendly unit to an enemy to designate an attack target (combat execution not implemented yet)
+- Swipe from a friendly unit to an enemy to issue a hold-position attack order
+- Infantry, gun and tank health, weapon ranges, fire intervals and matchup damage
+- Autonomous engagement of enemies inside weapon range, with movement orders resuming after combat
+- Gun deployment and pack-up delays (2 seconds each)
+- Combat simulation tests for target priority, range, cooldowns, damage, movement resumption and gun setup
 - Group move orders with distinct nearby destination slots
 - Local spacing correction, including deterministic handling of exact overlaps
 - Automated group-routing tests at 30, 50 and 80 logical units
@@ -45,6 +49,6 @@ The V2 movement prototype now includes:
 - Pinch zoom and two-finger camera pan
 - Zoom anchored to the gesture midpoint
 
-GitHub Actions has successfully run the movement tests and production build for the current prototype code.
+GitHub Actions runs the automated movement/combat tests and production build on every push to `v2`.
 
-This is **still an early movement prototype, not a complete playable RTS**. Robust traffic/path conflict handling, combat, objectives, economy, AI, swipe attack/move orders, full mobile controls and real device testing remain outstanding. No physical iPhone test has been performed.
+This is **still an early prototype, not a complete playable RTS**. Robust traffic/path conflict handling, objective capture, economy, reinforcements, AI, HQ combat, full mobile controls and real device testing remain outstanding. No physical iPhone test has been performed. No physical iPhone test has been performed.
