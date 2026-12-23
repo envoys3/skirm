@@ -37,8 +37,7 @@ test('a ready reinforcement spawns near its own HQ with five seconds of protecti
   const state = createReinforcementState();
   const supplies = createSupplyState(100);
   const item = purchaseReinforcement(state, supplies, 'player', 'infantry');
-  updateReinforcements(state, [], 8);
-  const spawned = updateReinforcements(state, [], 0.01);
+  const spawned = updateReinforcements(state, [], 8);
   assert.equal(spawned.length, 1);
   assert.equal(spawned[0].id, item.id);
   assert.equal(spawned[0].team, 'player');
@@ -51,8 +50,7 @@ test('enemy proximity alone does not block a spawn tile', () => {
   const supplies = createSupplyState(100);
   purchaseReinforcement(state, supplies, 'player', 'gun');
   const nearbyEnemy = createUnit({ id: 'enemy-near', team: 'enemy', tileX: 8, tileY: 18 });
-  updateReinforcements(state, [nearbyEnemy], 13);
-  const spawned = updateReinforcements(state, [nearbyEnemy], 0.01);
+  const spawned = updateReinforcements(state, [nearbyEnemy], 13);
   assert.equal(spawned.length, 1);
 });
 
