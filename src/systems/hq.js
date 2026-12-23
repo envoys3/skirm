@@ -20,7 +20,7 @@ export function updateHQCombat(hqs, units, deltaSeconds) {
   for (const hq of hqs) {
     if (!hq.alive) continue;
     const target = units
-      .filter((unit) => unit.alive && unit.team !== hq.team && distanceBetween(hq, unit) <= HQ_RULES.range)
+      .filter((unit) => unit.alive && !unit.spawnProtected && unit.team !== hq.team && distanceBetween(hq, unit) <= HQ_RULES.range)
       .sort((a, b) => distanceBetween(hq, a) - distanceBetween(hq, b) || String(a.id).localeCompare(String(b.id)))[0];
     if (!target) continue;
     hq.attackCooldown -= deltaSeconds;
