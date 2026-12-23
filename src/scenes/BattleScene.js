@@ -8,6 +8,8 @@ import { updateCombat } from '../systems/combat.js';
 import { createHQ, getMatchResult, getTimeoutResult, updateHQCombat } from '../systems/hq.js';
 import { createObjectives, updateObjectives } from '../systems/objectives.js';
 import { awardKillReward, createSupplyState, updateSupply } from '../systems/supply.js';
+import { cancelReinforcement, createReinforcementState, purchaseReinforcement, updateReinforcements } from '../systems/reinforcements.js';
+import { updateSpawnProtection } from '../units/unit.js';
 
 const COLORS = {
   open: 0x35483c, grid: 0x526657, rock: 0x737b80,
@@ -47,6 +49,7 @@ export default class BattleScene extends Phaser.Scene {
     this.matchTimeRemaining = 300;
     this.objectives = createObjectives();
     this.supplies = createSupplyState();
+    this.reinforcements = createReinforcementState();
     this.createObjectiveLabels();
     this.createDemoUnits();
     this.input.on('pointerdown', (pointer) => this.handlePointerDown(pointer));
@@ -56,12 +59,21 @@ export default class BattleScene extends Phaser.Scene {
     this.scale.on('resize', () => this.centerCamera(false));
     this.centerCamera(true);
     this.createHud();
+    this.createReinforcementControls();
   }
 
   update(_time, delta) {
     if (this.matchResult) return;
     const dt = Math.min(delta / 1000, 0.05);
     this.matchTimeRemaining = Math.max(0, this.matchTimeRemaining - dt);
+    updateSpawnProtection(this.units, dt);
+    const spawned = updateReinforcements(this.reinforcements, this.units, dt);
+    for (const spawn of spawned) {
+      const color = spawn.team === 'player' ? COLORS.player : COLORS.enemy;
+      this.units.push(this.makeUnit({ ...spawn, color }));
+    }
+    if (spawned.length) this.rebuildQueueControls();
+    this.updateQueueControlLabels();
     for (const unit of this.units) updateUnitMovement(unit, dt);
     resolveUnitSpacing(this.units);
     const shots = updateCombat(this.units, dt);
@@ -133,8 +145,8 @@ export default class BattleScene extends Phaser.Scene {
     }));
   }
 
-  makeUnit({ id, team, tileX, tileY, type = 'infantry', color }) {
-    const unit = createUnit({ id, team, tileX, tileY, type });
+  makeUnit({ id, team, tileX, tileY, type = 'infantry', color, spawnProtectionSeconds = 0 }) {
+    const unit = createUnit({ id, team, tileX, tileY, type, spawnProtectionSeconds });
     const pieces = [];
     if (type === 'infantry') {
       const positions = [[-6, -4], [0, -6], [6, -4], [-4, 5], [4, 5]];
@@ -213,6 +225,71 @@ export default class BattleScene extends Phaser.Scene {
     this.objectiveText.setText(`OBJECTIVES ${owned}/3`);
   }
 
+  createReinforcementControls() {
+    const entries = [
+      { type: 'infantry', label: 'INF 10' },
+      { type: 'gun', label: 'GUN 16' },
+      { type: 'tank', label: 'TANK 24' }
+    ];
+    this.purchaseButtons = entries.map((entry) => {
+      const button = this.add.text(0, 0, entry.label, {
+        fontFamily: 'system-ui, sans-serif', fontSize: '13px', fontStyle: 'bold',
+        color: '#ffffff', backgroundColor: '#263746', padding: { x: 10, y: 8 }
+      }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(110).setInteractive();
+      button.on('pointerdown', (pointer) => {
+        pointer.event?.stopPropagation?.();
+        this.purchaseUnit(entry.type);
+      });
+      return button;
+    });
+    this.queueControls = [];
+    this.rebuildQueueControls();
+    this.layoutZoomControls();
+  }
+
+  purchaseUnit(type) {
+    const item = purchaseReinforcement(this.reinforcements, this.supplies, 'player', type);
+    if (!item) {
+      this.statusText.setText('Not enough Supply for that unit.');
+      return;
+    }
+    this.statusText.setText(`${type.toUpperCase()} queued. Tap its queue label to cancel for a full refund.`);
+    this.rebuildQueueControls();
+    this.updateSupplyText();
+  }
+
+  queueLabel(item) {
+    const shortType = item.type === 'infantry' ? 'I' : item.type === 'gun' ? 'G' : 'T';
+    return `${shortType} ${Math.ceil(item.remainingSeconds)}s ×`;
+  }
+
+  rebuildQueueControls() {
+    this.queueControls?.forEach((control) => control.destroy());
+    this.queueControls = this.reinforcements.queues.player.map((item) => {
+      const control = this.add.text(0, 0, this.queueLabel(item), {
+        fontFamily: 'system-ui, sans-serif', fontSize: '11px',
+        color: '#ffffff', backgroundColor: '#46525b', padding: { x: 6, y: 4 }
+      }).setScrollFactor(0).setDepth(110).setInteractive();
+      control.on('pointerdown', (pointer) => {
+        pointer.event?.stopPropagation?.();
+        if (cancelReinforcement(this.reinforcements, this.supplies, 'player', item.id)) {
+          this.statusText.setText(`${item.type.toUpperCase()} cancelled · full refund.`);
+          this.rebuildQueueControls();
+          this.updateSupplyText();
+        }
+      });
+      return control;
+    });
+    this.layoutZoomControls();
+  }
+
+  updateQueueControlLabels() {
+    this.queueControls?.forEach((control, index) => {
+      const item = this.reinforcements.queues.player[index];
+      if (item) control.setText(this.queueLabel(item));
+    });
+  }
+
   updateSupplyText() {
     if (this.supplyText) this.supplyText.setText(`SUPPLY ${Math.floor(this.supplies.player)}`);
   }
@@ -255,6 +332,12 @@ export default class BattleScene extends Phaser.Scene {
       control.setPosition(this.cameras.main.width - 16 - index * 54, 16);
     });
     this.timerText?.setPosition(this.cameras.main.width / 2, 16);
+    this.purchaseButtons?.forEach((button, index) => {
+      button.setPosition(this.cameras.main.width * (0.2 + index * 0.3), this.cameras.main.height - 12);
+    });
+    this.queueControls?.forEach((control, index) => {
+      control.setPosition(16 + (index % 4) * 86, this.cameras.main.height - 62 - Math.floor(index / 4) * 20);
+    });
   }
 
   updateZoomControlStyles() {
@@ -265,7 +348,8 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   isOverHud(x, y) {
-    return this.zoomControls.some((control) => control.getBounds().contains(x, y));
+    return [...this.zoomControls, ...(this.purchaseButtons ?? []), ...(this.queueControls ?? [])]
+      .some((control) => control.getBounds().contains(x, y));
   }
 
   getGestureSnapshot() {
