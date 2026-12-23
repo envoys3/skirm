@@ -30,6 +30,7 @@ export function createUnit({ id, team, tileX, tileY, speed = 2.6, type = 'infant
     spawnProtectionRemaining: Math.max(0, spawnProtectionSeconds),
     blockedSeconds: 0,
     blocked: false,
+    blockedThisFrame: false,
     hqApproachTargetId: null
   };
 }
