@@ -8,6 +8,7 @@
 - Added unit speed tests and retained existing blocked-movement tests.
 - Code changes are committed on `v2`; no V1 files were changed.
 - Not yet run through CI, a browser playtest or a physical iPhone test. Do not describe these changes as verified or deployed until those checks occur.
+- A manual CI dispatch was attempted through the GitHub UI, but GitHub did not show Run workflow because `v2-build.yml` exists only on `v2`, not the default branch. Do not copy it to `main` merely to expose the button; that would touch the V1/default branch. A normal push would also trigger the separate preview deployment workflow, so no deployment was triggered.
 
 # SKIRM V2 — Project Log and Handover
 
