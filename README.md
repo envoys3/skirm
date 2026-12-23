@@ -44,6 +44,9 @@ The V2 prototype now includes:
 - HQ health pools and automatic defensive weapons
 - HQs target the nearest enemy in range, with type-based damage
 - Five-minute match clock; at timeout, higher remaining HQ health percentage wins, equal percentages draw
+- Three central objectives with presence-based capture and contest rules
+- Capture progress pauses and resumes without decay; capture takes 10 seconds
+- Objective ownership and capture progress are shown on the battlefield
 - Immediate victory/defeat when an HQ is destroyed
 - Autonomous engagement of enemies inside weapon range, with movement orders resuming after combat
 - Gun deployment and pack-up delays (2 seconds each)
