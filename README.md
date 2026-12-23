@@ -52,3 +52,8 @@ The V2 prototype now includes:
 GitHub Actions runs the automated movement/combat tests and production build on every push to `v2`.
 
 This is **still an early prototype, not a complete playable RTS**. Robust traffic/path conflict handling, objective capture, economy, reinforcements, AI, HQ combat, full mobile controls and real device testing remain outstanding. No physical iPhone test has been performed. No physical iPhone test has been performed.
+## Project documentation
+
+- [Game design specification](./DESIGN_SPEC.md) — agreed mechanics, controls and proposed balance values.
+- [Technical state and architecture](./TECHNICAL_STATE.md) — source layout, implemented systems, limitations and engineering rules.
+- [Project log and handover](./PROJECT_LOG.md) — latest checkpoint and next implementation task.
