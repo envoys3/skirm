@@ -8,11 +8,19 @@ test('both teams begin with the agreed 30 Supply reserve', () => {
   assert.deepEqual(createSupplyState(), { player: 30, enemy: 30 });
 });
 
-test('passive income adds three Supply per minute to both teams', () => {
+test('wiped teams receive passive plus comeback income', () => {
   const supplies = createSupplyState(0);
   updateSupply(supplies, createObjectives(), [], 60);
+  assert.equal(supplies.player, 13);
+  assert.equal(supplies.enemy, 13);
+});
+
+test('comeback income stops when a team has a living unit', () => {
+  const supplies = createSupplyState(0);
+  const player = createUnit({ id: 'player', team: 'player', tileX: 8, tileY: 20 });
+  updateSupply(supplies, createObjectives(), [player], 60);
   assert.equal(supplies.player, 3);
-  assert.equal(supplies.enemy, 3);
+  assert.equal(supplies.enemy, 13);
 });
 
 test('each uncontested owned objective adds 2.5 Supply per minute', () => {
@@ -58,4 +66,5 @@ test('income scales by elapsed time rather than frame count', () => {
   for (let i = 0; i < 100; i += 1) updateSupply(manySteps, createObjectives(), [], 0.1);
   assert.ok(Math.abs(oneStep.player - manySteps.player) < 1e-10);
   assert.equal(SUPPLY_RULES.passivePerMinute, 3);
+  assert.equal(SUPPLY_RULES.zeroUnitComebackPerMinute, 10);
 });
