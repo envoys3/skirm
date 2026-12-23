@@ -35,6 +35,8 @@ This document records the implementation state and engineering constraints. Upda
 - `src/systems/combat.test.js`: combat rule tests.
 - `src/systems/hq.js`: HQ health, defensive weapons and match-result resolution.
 - `src/systems/hq.test.js`: HQ weapon, victory and timeout tests.
+- `src/systems/objectives.js`: objective setup, capture/contest rules and objective income eligibility.
+- `src/systems/objectives.test.js`: objective capture, contest, pause/resume and income eligibility tests.
 - `src/units/unit.js`: logical unit construction and initial class stats.
 - `src/scenes/BattleScene.js`: Phaser battle scene, input, rendering and system integration.
 - `index.html`: Vite entry page.
@@ -85,7 +87,10 @@ This document records the implementation state and engineering constraints. Upda
 - No full playable match loop yet.
 - No objective capture logic or Supply economy.
 - No reinforcement purchase queue, spawning or spawn protection.
-- HQ defensive weapons and timeout health comparison are implemented. Player units do not yet attack HQs, so normal gameplay cannot currently reduce HQ health through player orders; this is a remaining core combat task.
+- Objective capture simulation is implemented: three central objectives, radius-two presence, fixed ten-second capture, contested pauses, progress persistence and objective-income eligibility.
+- Scene displays objective ownership, contest state and capture progress.
+- Supply balances/income accumulation and reinforcement queues are not yet implemented.
+- Player units do not yet damage HQs, so normal gameplay cannot currently reduce HQ health through player orders; this remains a core combat task.
 - No full AI opponent.
 - Current five-soldier infantry icon is a simple prototype silhouette, not final animated soldiers or casualty rendering.
 - Current tracers/impact flashes and health bars are prototype feedback; no animated projectiles, explosions or smoke yet.
@@ -109,7 +114,7 @@ This document records the implementation state and engineering constraints. Upda
 1. Improve combat presentation: clear team/unit silhouettes, health display, muzzle/impact feedback and readable attack states.
 2. Validate target selection, attack/move override and gun deployment behavior in the running scene.
 3. Allow player units to designate and damage enemy HQs, with clear rules for HQ damage.
-4. Implement objective presence, contest, capture-pause/resume and ownership rules.
+4. Implement Supply income accumulation and reinforcement queue/spawn behavior.
 5. Implement Supply income and reinforcement queue/spawn behavior.
 6. Implement AI and full match loop.
 7. Revisit mobile camera/map scale and conduct real iPhone testing.
