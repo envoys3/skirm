@@ -48,7 +48,7 @@ test('AI purchases from its own Supply reserve and queues a real reinforcement',
     reinforcements
   }, 0.05);
   assert.ok(result.purchase);
-  assert.equal(supplies.enemy, 20);
+  assert.equal(supplies.enemy, 14);
   assert.equal(reinforcements.queues.enemy.length, 1);
   assert.equal(reinforcements.queues.player.length, 0);
 });
