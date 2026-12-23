@@ -2,6 +2,20 @@
 
 Use this file as the concise checkpoint when continuing in a new conversation. Add newest entries at the top.
 
+## Latest milestone — First V2 playtest and reinforcement HUD revision (2026-12-23)
+
+- User's first playtest feedback: combat feels good; the whole battlefield is visible; the in-battle purchase controls were not apparent; tank movement feels "laggy" (meaning still needs clarification).
+- Source inspection found that the original reinforcement controls existed as small text buttons pinned close to the bottom edge, without a clear backing panel or strong purchase affordance.
+- Reworked the battle HUD into a fixed-screen bottom reinforcement dock with a dark backing panel, clear "+ INF 10", "+ GUN 16", "+ TANK 24" labels, larger touch padding, and dimmed styling when Supply is insufficient. Queue labels remain tappable for cancellation.
+- V2-only code commit: `1d5c970277556be1354bcf993c9efedf17b58532`.
+- Added V2 preview/battle HUD notes to README in commit `b4e7a27a7b673db0dde009dc46bf8a2db3c83361`.
+- Build check passed: https://github.com/envoys3/skirm/actions/runs/51325583953
+- Preview deployment passed: https://github.com/envoys3/skirm/actions/runs/51325584064
+- Preview URL: https://envoys3.github.io/skirm/v2-preview/
+- Existing V1 homepage was rechecked after deployment and still serves its original content. No V1 source files were changed by this HUD revision.
+- Revised purchase dock is deployed, but user confirmation on their phone is still pending. Browser automation could inspect the canvas visually but could not perform coordinate-based clicks on canvas controls.
+- Tank movement remains unchanged pending clarification: does "laggy" mean too slow, or stuttering/freezing/being blocked? Current infantry, gun and tank default to the same 2.6 tiles/sec movement speed; unit-clearance blocking and spacing correction can make a unit wait behind traffic.
+
 ## Latest milestone — Normal AI assault cycle and movement congestion
 
 - Removed Easy/Hard selection; the first release now uses one Normal AI ruleset.
